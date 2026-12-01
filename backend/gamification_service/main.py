@@ -126,6 +126,18 @@ def refill_hearts(payload: RefillHeartsRequest):
     return {"success": True, "hearts": 5}
 
 
+def get_league(xp: int) -> str:
+    if xp >= 2500:
+        return "Obsidian"
+    if xp >= 1200:
+        return "Sapphire"
+    if xp >= 600:
+        return "Gold"
+    if xp >= 250:
+        return "Silver"
+    return "Bronze"
+
+
 @app.get("/leaderboard")
 def get_leaderboard(limit: int = 20):
     users = get_table("nimbus_users").scan().get("Items", [])
@@ -136,6 +148,7 @@ def get_leaderboard(limit: int = 20):
             "name": u.get("name", "Learner"),
             "avatarUrl": u.get("avatarUrl"),
             "xpEarned": int(u.get("xp", 0)),
+            "league": get_league(int(u.get("xp", 0))),
             "rank": idx + 1,
         }
         for idx, u in enumerate(ranked)

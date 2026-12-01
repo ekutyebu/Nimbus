@@ -2,7 +2,15 @@
 
 All notable changes to **Nimbus** are documented in this file.
 
-## [Unreleased] - Phase 7 (`feat/spaced-repetition-practice`)
+## [Unreleased] - Phase 8 (`feat/leagues-audio-and-exams`)
+
+### Added
+- `utils/leagueUtils.ts` & `utils/__tests__/leagueUtils.test.ts`: 5-tier Weekly Leagues (Bronze → Silver → Gold → Sapphire → Obsidian).
+- `screens/LeaderBoardScreen.tsx` & `backend/gamification_service/main.py`: Added Weekly League banner and `league` field on leaderboard entries.
+- `utils/soundUtils.ts`, `contexts/UserContext.tsx`, `screens/SettingsScreen.tsx`, `screens/LessonPlayerScreen.tsx`: Added audio/haptic feedback helper and `Sound Effects` toggle in Settings.
+- `screens/CertificationExamScreen.tsx`, `screens/CertificationPathScreen.tsx`, `navigation/`: Added timed AWS Certification Practice Exam simulator with domain-by-domain score breakdown.
+
+## [0.8.0] - Phase 7 (`feat/spaced-repetition-practice`)
 
 ### Added
 - `backend/gamification_service/main.py`: Added DynamoDB-backed spaced-repetition endpoints (`POST /mistakes/{user_id}`, `GET /mistakes/{user_id}`, `POST /mistakes/{user_id}/resolve`).

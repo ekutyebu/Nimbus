@@ -19,6 +19,7 @@ import LessonScreen from "../screens/LessonScreen";
 import LessonPlayerScreen from "../screens/LessonPlayerScreen";
 import LearningPathInfoScreen from "../screens/LearningPathInfoScreen";
 import CertificationPathScreen from "../screens/CertificationPathScreen";
+import CertificationExamScreen from "../screens/CertificationExamScreen";
 import SettingsScreen from "../screens/SettingsScreen";
 import ChangeLearningPathScreen from "../screens/ChangeLearningPathScreen";
 import BadgesScreen from "../screens/BadgesScreen";
@@ -67,6 +68,7 @@ const AppNavigator = () => {
           <Stack.Screen name="Adventure" component={AdventureScreen} />
           <Stack.Screen name="UserProfile" component={UserProfileScreen} />
           <Stack.Screen name="CertificationPath" component={CertificationPathScreen} />
+          <Stack.Screen name="CertificationExam" component={CertificationExamScreen} />
           <Stack.Screen name="Settings" component={SettingsScreen} />
           <Stack.Screen name="ChangeLearningPath" component={ChangeLearningPathScreen} />
           <Stack.Screen name="Badges" component={BadgesScreen} options={{ headerShown: false }} />

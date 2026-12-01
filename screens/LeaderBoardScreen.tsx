@@ -17,12 +17,14 @@ import { useUser } from "../contexts/UserContext";
 import { useTheme } from "../contexts/ThemeContext";
 import { LeaderboardPeriod } from "../types/leaderboard";
 import { RootStackParamList } from "../navigation/types";
+import { getLeagueForXP } from "../utils/leagueUtils";
 
 export default function LeaderboardScreen() {
   const { leaderboardData, currentPeriod, loading, setPeriod } = useLeaderboard();
   const { user } = useUser();
   const { colors } = useTheme();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const leagueStatus = getLeagueForXP(user?.xp ?? 0);
 
   const periods: { key: LeaderboardPeriod; label: string }[] = [
     { key: "weekly", label: "Weekly" },
@@ -34,6 +36,35 @@ export default function LeaderboardScreen() {
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
       <View style={styles.container}>
         <Text style={[styles.title, { color: colors.text }]}>Leaderboard 🏆</Text>
+
+        {/* Weekly League Banner */}
+        <View
+          style={{
+            backgroundColor: colors.card,
+            borderRadius: 14,
+            padding: 14,
+            marginBottom: 14,
+            borderLeftWidth: 4,
+            borderLeftColor: leagueStatus.tier.color,
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
+          <View>
+            <Text style={{ color: leagueStatus.tier.color, fontWeight: "800", fontSize: 16 }}>
+              {leagueStatus.tier.emoji} {leagueStatus.tier.name} League
+            </Text>
+            <Text style={{ color: colors.textSecondary, fontSize: 12, marginTop: 2 }}>
+              {leagueStatus.nextTier
+                ? `${leagueStatus.xpToNext} XP to ${leagueStatus.nextTier.name} League`
+                : "Top League reached!"}
+            </Text>
+          </View>
+          <Text style={{ color: colors.text, fontWeight: "700", fontSize: 14 }}>
+            {(user?.xp ?? 0).toLocaleString()} XP
+          </Text>
+        </View>
 
         <View style={[styles.periodSelector, { backgroundColor: colors.card }]}>
           {periods.map((period) => (
