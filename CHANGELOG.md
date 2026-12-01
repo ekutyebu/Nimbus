@@ -2,7 +2,25 @@
 
 All notable changes to **Nimbus** are documented in this file.
 
-## [Unreleased] - Phase 1 (`chore/ci-test-baseline`)
+## [Unreleased] - Phase 2 (`feat/duolingo-experience`)
+
+### Added
+- `expo-haptics` and `react-native-reanimated` for tactile feedback and 60fps animations.
+- `components/DuolingoButton.tsx`: 3D-pressable Duolingo-style button with haptic feedback.
+- `components/HeartsDisplay.tsx`: Animated hearts/lives indicator (5 max hearts).
+- `components/LessonFeedbackSheet.tsx`: Animated bottom feedback drawer with combo streak badges and explanations.
+- `components/DailyQuestsCard.tsx`: Daily quests tracker card on `DashboardScreen`.
+- `components/LearningPathMap.tsx`: Winding S-curve unit & node learning path map with pulsing active node and `START` badge.
+- `types/lesson.ts`: Added `match_pairs` and `cli_builder` interactive lesson content types.
+- `components/__tests__/DuolingoComponents.test.tsx`: Unit and component tests for all new Duolingo UI components.
+
+### Changed
+- `screens/LessonsListScreen.tsx`: Integrated `LearningPathMap` as the default learning view while preserving search and tag filters.
+- `screens/DashboardScreen.tsx`: Added `HeartsDisplay` to header and `DailyQuestsCard` to dashboard.
+- `screens/LessonPlayerScreen.tsx`: Added hearts system, combo counter, Check-then-Feedback flow, `match_pairs` and `cli_builder` question types, out-of-hearts modal, and celebration modal.
+- `contexts/UserContext.tsx`: Added optional `hearts` and `dailyXP` fields to `User`.
+
+## [0.1.0] - Phase 1 (`chore/ci-test-baseline`)
 
 ### Fixed
 - `types/lesson.ts`: Updated `LessonContent.code` type to `string | CodeFrame` to match string code snippets in `data/lessons/by-service/lambda.ts`.

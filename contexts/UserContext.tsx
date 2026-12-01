@@ -29,6 +29,8 @@ type User = {
   adventuresCompleted: string[];
   dailyGoal: number;
   notificationsEnabled: boolean;
+  hearts?: number;
+  dailyXP?: number;
 };
 
 type UserContextType = {

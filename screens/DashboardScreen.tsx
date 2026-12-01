@@ -15,6 +15,8 @@ import Icon from "react-native-vector-icons/Feather";
 import FontAwesome5 from "react-native-vector-icons/FontAwesome5";
 import DailyLessonCard from "../components/DailyLessonCard";
 import AdventureCard from "../components/AdventureCard";
+import DailyQuestsCard from "../components/DailyQuestsCard";
+import HeartsDisplay from "../components/HeartsDisplay";
 import { useUser } from "../contexts/UserContext";
 import type { Badge } from "../contexts/UserContext";
 import { useLesson } from "../contexts/LessonContext";
@@ -169,14 +171,17 @@ const DashboardScreen = ({ navigation }: any) => {
             <Text style={[styles.greeting, { color: colors.textSecondary }]}>{getGreeting()},</Text>
             <Text style={[styles.username, { color: colors.text }]}>{user.name}!</Text>
           </View>
-          <TouchableOpacity onPress={() => setNotificationModalVisible(true)} style={styles.notificationButton}>
-            <Icon name="bell" size={22} color={colors.text} />
-            {unreadCount > 0 && (
-              <View style={styles.notificationBadge}>
-                <Text style={styles.notificationBadgeText}>{unreadCount}</Text>
-              </View>
-            )}
-          </TouchableOpacity>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginLeft: "auto" }}>
+            <HeartsDisplay hearts={user.hearts ?? 5} />
+            <TouchableOpacity onPress={() => setNotificationModalVisible(true)} style={styles.notificationButton}>
+              <Icon name="bell" size={22} color={colors.text} />
+              {unreadCount > 0 && (
+                <View style={styles.notificationBadge}>
+                  <Text style={styles.notificationBadgeText}>{unreadCount}</Text>
+                </View>
+              )}
+            </TouchableOpacity>
+          </View>
         </View>
 
         {/* Stats */}
@@ -204,6 +209,13 @@ const DashboardScreen = ({ navigation }: any) => {
             {Math.max(0, xpNeededForLevel - xpInCurrentLevel)} XP to next level
           </Text>
         </View>
+
+        {/* Daily Quests */}
+        <DailyQuestsCard
+          dailyXP={user.dailyXP ?? 0}
+          lessonsCompletedToday={Object.values(lessonProgress).filter((p) => p.completed).length}
+          streakDays={user.streakDays}
+        />
 
         {/* Daily Lesson */}
         <View style={styles.lessonCard}>

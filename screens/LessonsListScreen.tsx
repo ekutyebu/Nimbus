@@ -18,6 +18,7 @@ import { JOB_ROLES, CATEGORY_TAGS, CategoryTag } from "../data/jobRoles";
 import { Colors } from "../constants/colors";
 import SearchBar from "../components/SearchBar";
 import TagFilterChips from "../components/TagFilterChips";
+import LearningPathMap from "../components/LearningPathMap";
 
 const LessonsListScreen: React.FC = () => {
   const navigation = useNavigation<any>();
@@ -106,6 +107,14 @@ const LessonsListScreen: React.FC = () => {
               {hasFiltersActive ? "No lessons found" : "No lessons available yet"}
             </Text>
           </View>
+        ) : !hasFiltersActive ? (
+          <LearningPathMap
+            lessons={filteredLessons}
+            isLessonCompleted={isLessonCompleted}
+            onSelectLesson={(lesson) =>
+              navigation.navigate("LessonPlayer", { lessonId: lesson.lessonId })
+            }
+          />
         ) : (
           filteredLessons.map((lesson) => {
             const completed = isLessonCompleted(lesson.lessonId);
