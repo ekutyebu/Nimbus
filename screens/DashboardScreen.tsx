@@ -59,7 +59,7 @@ const getAvatarSource = (avatarUrl?: string): ImageSourcePropType => {
 
 const DashboardScreen = ({ navigation }: any) => {
   const { user, loading } = useUser();
-  const { progress: lessonProgress } = useLesson();
+  const { progress: lessonProgress, mistakes } = useLesson();
   const { theme, colors } = useTheme();
   const [notificationModalVisible, setNotificationModalVisible] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -216,6 +216,40 @@ const DashboardScreen = ({ navigation }: any) => {
           lessonsCompletedToday={Object.values(lessonProgress).filter((p) => p.completed).length}
           streakDays={user.streakDays}
         />
+
+        {/* Spaced Repetition: Practice Mistakes */}
+        {mistakes.length > 0 && (
+          <TouchableOpacity
+            onPress={() =>
+              navigation.navigate("LessonPlayer", {
+                lessonId: mistakes[0].lessonId,
+                stepIndex: mistakes[0].stepIndex,
+                practiceMode: true,
+              })
+            }
+            style={{
+              backgroundColor: "rgba(255, 75, 75, 0.14)",
+              borderColor: "#FF4B4B",
+              borderWidth: 1,
+              borderRadius: 14,
+              padding: 14,
+              marginBottom: 12,
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+            }}
+          >
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: "#FF4B4B", fontWeight: "800", fontSize: 15 }}>
+                Practice Mistakes ({mistakes.length})
+              </Text>
+              <Text style={{ color: colors.textSecondary, fontSize: 12, marginTop: 2 }}>
+                Review missed AWS questions to earn +1 Heart
+              </Text>
+            </View>
+            <Icon name="chevron-right" size={20} color="#FF4B4B" />
+          </TouchableOpacity>
+        )}
 
         {/* Daily Lesson */}
         <View style={styles.lessonCard}>

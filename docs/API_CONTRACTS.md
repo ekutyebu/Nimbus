@@ -41,6 +41,9 @@ All backend services run on **Python (FastAPI)** with **Amazon DynamoDB** and ar
   - `POST /gamification/hearts/refill`
   - `GET /gamification/leaderboard`
   - `GET /gamification/quests/{user_id}`
+  - `POST /gamification/mistakes/{user_id}`
+  - `GET /gamification/mistakes/{user_id}`
+  - `POST /gamification/mistakes/{user_id}/resolve`
 - **Notifications (`/notifications/*` → `notification-service:8005`)**
   - `GET /notifications/notifications/{user_id}`
   - `POST /notifications/notifications/{user_id}`

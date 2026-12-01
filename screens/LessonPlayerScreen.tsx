@@ -25,13 +25,15 @@ const MAX_HEARTS = 5;
 const LessonPlayerScreen: React.FC = () => {
   const route = useRoute<any>();
   const navigation = useNavigation<any>();
-  const { completeLesson } = useLesson();
+  const { completeLesson, mistakes, recordMistake, resolveMistake } = useLesson();
   const { user, updateUser } = useUser();
 
   const lessonId = route.params?.lessonId || "s3_lesson_1";
+  const initialStep = typeof route.params?.stepIndex === "number" ? route.params.stepIndex : 0;
+  const practiceMode = Boolean(route.params?.practiceMode);
   const lesson = getLessonById(lessonId);
 
-  const [currentStep, setCurrentStep] = useState(0);
+  const [currentStep, setCurrentStep] = useState(initialStep);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [selectedTokens, setSelectedTokens] = useState<string[]>([]);
   const [selectedLeft, setSelectedLeft] = useState<string | null>(null);
@@ -119,11 +121,20 @@ const LessonPlayerScreen: React.FC = () => {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(
         () => {}
       );
+      if (practiceMode) {
+        resolveMistake(lessonId, currentStep).catch(() => {});
+        setHearts((h) => Math.min(MAX_HEARTS, h + 1));
+      }
     } else {
       setComboCount(0);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(
         () => {}
       );
+      recordMistake(
+        lessonId,
+        currentStep,
+        currentContent.question || lesson.title
+      ).catch(() => {});
       const nextHearts = Math.max(0, hearts - 1);
       setHearts(nextHearts);
       if (user) {
@@ -426,6 +437,21 @@ const LessonPlayerScreen: React.FC = () => {
             <Text style={styles.modalScore}>
               Refill your hearts to keep learning AWS without losing progress.
             </Text>
+            {mistakes.length > 0 && (
+              <DuolingoButton
+                title="Practice Mistakes (+1 Heart)"
+                variant="accent"
+                onPress={() => {
+                  const first = mistakes[0];
+                  setShowOutOfHeartsModal(false);
+                  navigation.replace("LessonPlayer", {
+                    lessonId: first.lessonId,
+                    stepIndex: first.stepIndex,
+                    practiceMode: true,
+                  });
+                }}
+              />
+            )}
             <DuolingoButton
               title="Refill Hearts (Free)"
               variant="primary"

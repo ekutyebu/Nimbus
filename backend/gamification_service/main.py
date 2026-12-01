@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import math
 from datetime import datetime, timezone
+from boto3.dynamodb.conditions import Key
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
@@ -21,6 +22,18 @@ class CompleteLessonRequest(BaseModel):
 
 class RefillHeartsRequest(BaseModel):
     userId: str
+
+
+class RecordMistakeRequest(BaseModel):
+    lessonId: str
+    stepIndex: int = Field(ge=0)
+    question: str = ""
+
+
+class ResolveMistakeRequest(BaseModel):
+    lessonId: str
+    stepIndex: int = Field(ge=0)
+    awardHeart: bool = True
 
 
 def calculate_level(xp: int) -> int:
@@ -144,3 +157,71 @@ def get_daily_quests(user_id: str):
             {"id": "quest_streak", "title": "Keep your streak alive", "current": 1 if streak > 0 else 0, "target": 1},
         ],
     }
+
+
+@app.post("/mistakes/{user_id}", status_code=201)
+def record_mistake(user_id: str, payload: RecordMistakeRequest):
+    progress_table = get_table("nimbus_progress")
+    item_id = f"mistake#{payload.lessonId}#{payload.stepIndex}"
+    existing = progress_table.get_item(Key={"userId": user_id, "itemId": item_id}).get("Item")
+    mistake_count = int(existing.get("mistakeCount", 0)) + 1 if existing else 1
+    now_iso = datetime.now(timezone.utc).isoformat()
+
+    item = {
+        "userId": user_id,
+        "itemId": item_id,
+        "lessonId": payload.lessonId,
+        "stepIndex": payload.stepIndex,
+        "question": payload.question,
+        "mistakeCount": mistake_count,
+        "resolved": False,
+        "lastMissedAt": now_iso,
+    }
+    progress_table.put_item(Item=item)
+    return {"success": True, "mistake": item}
+
+
+@app.get("/mistakes/{user_id}")
+def list_mistakes(user_id: str):
+    items = (
+        get_table("nimbus_progress")
+        .query(
+            KeyConditionExpression=Key("userId").eq(user_id) & Key("itemId").begins_with("mistake#")
+        )
+        .get("Items", [])
+    )
+    unresolved = [m for m in items if not m.get("resolved", False)]
+    unresolved.sort(key=lambda m: m.get("lastMissedAt", ""), reverse=True)
+    return {"mistakes": unresolved}
+
+
+@app.post("/mistakes/{user_id}/resolve")
+def resolve_mistake(user_id: str, payload: ResolveMistakeRequest):
+    progress_table = get_table("nimbus_progress")
+    item_id = f"mistake#{payload.lessonId}#{payload.stepIndex}"
+    existing = progress_table.get_item(Key={"userId": user_id, "itemId": item_id}).get("Item")
+    if not existing:
+        raise HTTPException(status_code=404, detail="Mistake record not found")
+
+    progress_table.update_item(
+        Key={"userId": user_id, "itemId": item_id},
+        UpdateExpression="SET resolved = :t, resolvedAt = :dt",
+        ExpressionAttributeValues={
+            ":t": True,
+            ":dt": datetime.now(timezone.utc).isoformat(),
+        },
+    )
+
+    hearts = None
+    if payload.awardHeart:
+        users_table = get_table("nimbus_users")
+        user = users_table.get_item(Key={"userId": user_id}).get("Item")
+        if user:
+            hearts = min(5, int(user.get("hearts", 5)) + 1)
+            users_table.update_item(
+                Key={"userId": user_id},
+                UpdateExpression="SET hearts = :h",
+                ExpressionAttributeValues={":h": hearts},
+            )
+
+    return {"success": True, "hearts": hearts}
