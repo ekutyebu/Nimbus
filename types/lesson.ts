@@ -42,6 +42,7 @@ export interface Lesson {
   xpReward: number; // base XP
   isAdventure: boolean;
   prerequisiteLessons?: string[];
+  sourceUrl?: string;
 }
 
 export interface LessonProgress {

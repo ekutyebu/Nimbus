@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Linking } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import Animated, {
   useSharedValue,
@@ -13,6 +13,7 @@ interface LessonFeedbackSheetProps {
   isCorrect: boolean;
   correctAnswer?: string;
   explanation?: string;
+  sourceUrl?: string;
   comboCount?: number;
   onContinue: () => void;
   continueLabel?: string;
@@ -23,6 +24,7 @@ const LessonFeedbackSheet: React.FC<LessonFeedbackSheetProps> = ({
   isCorrect,
   correctAnswer,
   explanation,
+  sourceUrl,
   comboCount = 0,
   onContinue,
   continueLabel = "Continue",
@@ -81,6 +83,16 @@ const LessonFeedbackSheet: React.FC<LessonFeedbackSheetProps> = ({
 
       {explanation ? (
         <Text style={styles.explanation}>{explanation}</Text>
+      ) : null}
+
+      {sourceUrl ? (
+        <TouchableOpacity
+          onPress={() => Linking.openURL(sourceUrl).catch(() => {})}
+          style={styles.docsLink}
+        >
+          <Ionicons name="open-outline" size={15} color="#7CE8F4" />
+          <Text style={styles.docsLinkText}>Read Official AWS Docs</Text>
+        </TouchableOpacity>
       ) : null}
 
       <View style={styles.buttonContainer}>
@@ -164,6 +176,18 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
     marginBottom: 10,
+  },
+  docsLink: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    marginBottom: 10,
+  },
+  docsLinkText: {
+    color: "#7CE8F4",
+    fontSize: 13,
+    fontWeight: "700",
+    textDecorationLine: "underline",
   },
   buttonContainer: {
     marginTop: 8,

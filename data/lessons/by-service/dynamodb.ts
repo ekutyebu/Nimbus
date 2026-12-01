@@ -13,6 +13,7 @@ export const dynamodbLessons: Lesson[] = [
     difficulty: "easy",
     xpReward: 50,
     isAdventure: false,
+    sourceUrl: "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html",
     content: [
       {
         type: "text",

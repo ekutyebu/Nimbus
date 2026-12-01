@@ -97,12 +97,14 @@ describe("Duolingo UI Components", () => {
         isCorrect={false}
         correctAnswer="Simple Storage Service"
         explanation="S3 stands for Simple Storage Service."
+        sourceUrl="https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
         onContinue={onContinue}
       />
     );
     expect(getByText("Not quite!")).toBeTruthy();
     expect(getByText("Simple Storage Service")).toBeTruthy();
     expect(getByText("S3 stands for Simple Storage Service.")).toBeTruthy();
+    expect(getByText("Read Official AWS Docs")).toBeTruthy();
   });
 
   it("DailyQuestsCard renders daily quest progress", () => {

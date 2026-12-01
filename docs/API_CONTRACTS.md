@@ -34,6 +34,8 @@ All backend services run on **Python (FastAPI)** with **Amazon DynamoDB** and ar
   - `GET /content/adventures?service=`
   - `GET /content/adventures/{adventure_id}`
   - `POST /content/adventures`
+  - `POST /content/sync/aws-docs?service=`
+  - `GET /content/whats-new?limit=10`
 - **Gamification (`/gamification/*` → `gamification-service:8004`)**
   - `POST /gamification/lessons/{lesson_id}/complete`
   - `POST /gamification/hearts/refill`

@@ -13,6 +13,7 @@ export const ec2Lessons: Lesson[] = [
     difficulty: "easy",
     xpReward: 50,
     isAdventure: false,
+    sourceUrl: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html",
     content: [
       {
         type: "text",
