@@ -2,7 +2,18 @@
 
 All notable changes to **Nimbus** are documented in this file.
 
-## [Unreleased] - Expo SDK 58 Upgrade (`chore/upgrade-expo-sdk-58`)
+## [Unreleased] - Phase 5 (`feat/content-and-production`)
+
+### Added
+- `components/ErrorBoundary.tsx` & `App.tsx`: Global React Error Boundary with recovery UI.
+- `eas.json`: Production, preview, and development EAS Build profiles.
+- `data/__tests__/contentIntegrity.test.ts`: Automated validation of all AWS lessons & adventures across all 11 services.
+- Interactive `match_pairs`, `cli_builder`, and `explanation`-backed lessons in `iam.ts`, `ec2.ts`, `vpc.ts`, and `dynamodb.ts`.
+
+### Changed
+- `README.md`: Updated documentation for Expo SDK 58, FastAPI microservices, DynamoDB Local, and testing.
+
+## [0.5.0] - Expo SDK 58 Upgrade (`chore/upgrade-expo-sdk-58`)
 
 ### Changed
 - Upgraded `expo` to `^58.0.26` (`expo@58.1.0` / SDK 58) and aligned all 21 native/Expo packages (`react@19.3.0`, `react-native@0.88.1`, `react-native-reanimated@4.7.1`, `typescript@~6.0.3`, `jest@~30.5.2`) via `npx expo install --fix`.
