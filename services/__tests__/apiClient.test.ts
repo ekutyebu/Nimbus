@@ -4,7 +4,7 @@ import { getLessons, fetchRemoteLeaderboard, syncLessonCompletion } from "../api
 
 describe("apiClient and api integration", () => {
   const originalEnv = process.env.EXPO_PUBLIC_API_URL;
-  const originalFetch = global.fetch;
+  const originalFetch = globalThis.fetch;
 
   beforeEach(async () => {
     jest.clearAllMocks();
@@ -18,7 +18,7 @@ describe("apiClient and api integration", () => {
     } else {
       delete process.env.EXPO_PUBLIC_API_URL;
     }
-    global.fetch = originalFetch;
+    globalThis.fetch = originalFetch;
   });
 
   it("reports not configured when EXPO_PUBLIC_API_URL is unset", async () => {
@@ -37,7 +37,7 @@ describe("apiClient and api integration", () => {
       JSON.stringify({ token: "jwt-abc", userId: "u1" })
     );
 
-    global.fetch = jest.fn().mockResolvedValue({
+    globalThis.fetch = jest.fn().mockResolvedValue({
       ok: true,
       status: 200,
       text: async () => JSON.stringify({ status: "ok" }),
@@ -46,7 +46,7 @@ describe("apiClient and api integration", () => {
     const res = await apiFetch<{ status: string }>("/health");
     expect(res.ok).toBe(true);
     expect(res.data?.status).toBe("ok");
-    expect(global.fetch).toHaveBeenCalledWith(
+    expect(globalThis.fetch).toHaveBeenCalledWith(
       "http://localhost:8000/health",
       expect.objectContaining({
         headers: expect.objectContaining({

@@ -1,7 +1,8 @@
 module.exports = {
-  preset: "react-native",
+  preset: "jest-expo",
+  moduleDirectories: ["node_modules", "<rootDir>/node_modules/expo/node_modules"],
   transformIgnorePatterns: [
-    "node_modules/(?!(react-native|@react-native|expo|@expo|@react-navigation|react-native-safe-area-context|react-native-screens|react-native-vector-icons|react-native-get-random-values|react-native-progress|react-native-svg|@react-native-async-storage/async-storage|@react-native-community/slider)/)",
+    "node_modules[/\\\\](?!.*(react-native|@react-native|expo|@expo|@react-navigation|@react-native-async-storage|@react-native-community))",
   ],
   setupFiles: [],
   moduleFileExtensions: ["ts", "tsx", "js", "jsx", "json"],

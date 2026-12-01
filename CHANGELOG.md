@@ -2,7 +2,13 @@
 
 All notable changes to **Nimbus** are documented in this file.
 
-## [Unreleased] - Phase 4 (`feat/api-integration`)
+## [Unreleased] - Expo SDK 58 Upgrade (`chore/upgrade-expo-sdk-58`)
+
+### Changed
+- Upgraded `expo` to `^58.0.26` (`expo@58.1.0` / SDK 58) and aligned all 21 native/Expo packages (`react@19.3.0`, `react-native@0.88.1`, `react-native-reanimated@4.7.1`, `typescript@~6.0.3`, `jest@~30.5.2`) via `npx expo install --fix`.
+- `tsconfig.json`, `App.tsx`, `types/lesson.ts`, `contexts/LeaderboardContext.tsx`, `screens/LessonScreen.tsx`, `services/__tests__/apiClient.test.ts`: Updated types for TypeScript 6.0 and React Native 0.88 compatibility.
+
+## [0.4.0] - Phase 4 (`feat/api-integration`)
 
 ### Added
 - `services/apiClient.ts`: Typed HTTP client for the FastAPI API Gateway (`EXPO_PUBLIC_API_URL`) with JWT Bearer injection, request timeouts, and offline fallback.
