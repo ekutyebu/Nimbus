@@ -2,7 +2,22 @@
 
 All notable changes to **Nimbus** are documented in this file.
 
-## [Unreleased] - Phase 2 (`feat/duolingo-experience`)
+## [Unreleased] - Phase 3 (`feat/microservices-core`)
+
+### Added
+- `backend/shared/`: Shared Pydantic settings (`config.py`), DynamoDB table definitions & bootstrapper (`dynamodb.py`), and PBKDF2-HMAC-SHA256 + JWT security (`security.py`).
+- `backend/auth_service/`: FastAPI authentication microservice (`signup`, `verify-email`, `resend-code`, `login`) with DynamoDB & Resend API support.
+- `backend/user_service/`: FastAPI user profile & social graph microservice (`get`, `patch`, `follow`, `unfollow`, `friends`).
+- `backend/content_service/`: FastAPI lessons & adventures microservice backed by DynamoDB (`service-index` GSI).
+- `backend/gamification_service/`: FastAPI XP engine, streak, hearts refill, daily quests, and leaderboard microservice.
+- `backend/notification_service/`: FastAPI notifications microservice backed by DynamoDB.
+- `backend/gateway/`: FastAPI API Gateway with CORS and reverse proxy routing.
+- `backend/tests/`: Pytest suite using `moto` in-memory DynamoDB mock.
+- `docker-compose.yml` & `backend/Dockerfile`: Full local microservice + DynamoDB Local orchestration.
+- `.github/workflows/ci.yml`: Added `backend-checks` Pytest job on Python 3.12.
+- `docs/API_CONTRACTS.md`: Documented all microservice routes and DynamoDB table schemas.
+
+## [0.2.0] - Phase 2 (`feat/duolingo-experience`)
 
 ### Added
 - `expo-haptics` and `react-native-reanimated` for tactile feedback and 60fps animations.
