@@ -9,6 +9,8 @@ All notable changes to **Nimbus** are documented in this file.
 - `backend/gamification_service/adventure_verifier.py` & `main.py`: Added `POST /adventures/{adventure_id}/verify` to verify real AWS/LocalStack resources.
 - `backend/tests/test_localstack_adventures.py`: Pytest suite verifying S3 bucket checks and adventure completion against `moto`/LocalStack.
 - `services/api.ts` & `screens/AdventureScreen.tsx`: Added "Verify Resource in Sandbox" UI for live LocalStack adventure verification.
+- `contexts/UserContext.tsx`, `contexts/LessonContext.tsx`, `screens/LessonPlayerScreen.tsx`: Fixed stale-state overwrite race condition so XP, level, `dailyXP`, and `streakDays` persist reliably on lesson completion.
+- `screens/SettingsScreen.tsx`: Added live Database & Backend status row (`FastAPI + DynamoDB` vs `Offline (AsyncStorage)`).
 
 ## [0.9.0] - Phase 8 (`feat/leagues-audio-and-exams`)
 

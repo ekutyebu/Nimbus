@@ -143,6 +143,7 @@ export const LessonProvider = ({ children }: { children: ReactNode }) => {
     // Combine all updates into a single call to avoid race conditions
     const updates: any = {
       xp: newXP,
+      dailyXP: (user.dailyXP ?? 0) + xpEarned,
       level: newLevel,
       streakDays: streakResult.newStreakDays,
       lastActiveDate: new Date().toISOString(),

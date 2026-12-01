@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import React, { createContext, useContext, useState, useEffect, useRef, ReactNode } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { getSession, clearSession } from "../services/auth";
 import { syncUserProfile } from "../services/api";
@@ -54,6 +54,7 @@ const USER_STORAGE_KEY = "@nimbus_user";
 
 export const UserProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
+  const userRef = useRef<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [initialRoute, setInitialRoute] = useState<string>("Onboarding");
   const [isSessionLoading, setIsSessionLoading] = useState(true);
@@ -92,6 +93,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
           await AsyncStorage.setItem(USER_STORAGE_KEY, JSON.stringify(parsedUser));
         }
 
+        userRef.current = parsedUser;
         setUser(parsedUser);
       } else {
         console.log("No user data found");
@@ -115,8 +117,9 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
   const saveUser = async (userData: User) => {
     try {
       console.log("Saving user:", userData);
-      await AsyncStorage.setItem(USER_STORAGE_KEY, JSON.stringify(userData));
+      userRef.current = userData;
       setUser(userData);
+      await AsyncStorage.setItem(USER_STORAGE_KEY, JSON.stringify(userData));
       console.log("User saved successfully");
     } catch (error) {
       console.error("Failed to save user:", error);
@@ -128,7 +131,8 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const updateUser = async (updates: Partial<User>) => {
-    if (!user) {
+    const current = userRef.current;
+    if (!current) {
       // If no user exists, create one with the updates
       const newUser: User = {
         userId: Date.now().toString(),
@@ -149,7 +153,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
       await saveUser(newUser);
       return;
     }
-    const updatedUser = { ...user, ...updates };
+    const updatedUser = { ...current, ...updates };
     await saveUser(updatedUser);
     syncUserProfile(updatedUser.userId, updates).catch(() => {});
   };
@@ -160,7 +164,8 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
       if (userData) {
         const parsedUser = JSON.parse(userData);
         if (parsedUser.userId === userId) {
-          setUser(parsedUser);
+          userRef.current = parsedUser;
+        setUser(parsedUser);
         }
       }
     } catch (error) {
@@ -217,6 +222,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     try {
       await clearSession();
       await AsyncStorage.removeItem(USER_STORAGE_KEY);
+      userRef.current = null;
       setUser(null);
     } catch (error) {
       console.error("Failed to clear user:", error);

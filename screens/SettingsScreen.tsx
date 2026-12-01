@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -19,6 +19,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/types";
 import { useTheme } from "../contexts/ThemeContext";
 import { useUser } from "../contexts/UserContext";
+import { apiFetch, isApiConfigured } from "../services/apiClient";
 
 const DAILY_GOAL_OPTIONS = [5, 10, 15, 20];
 
@@ -28,6 +29,19 @@ const SettingsScreen: React.FC = () => {
   const { theme, colors, toggleTheme } = useTheme();
   const { user, loading, updateUser, clearUser } = useUser();
   const [dailyGoalModalVisible, setDailyGoalModalVisible] = useState(false);
+  const [dbStatus, setDbStatus] = useState<"checking" | "connected" | "offline">(
+    isApiConfigured() ? "checking" : "offline"
+  );
+
+  useEffect(() => {
+    if (!isApiConfigured()) {
+      setDbStatus("offline");
+      return;
+    }
+    apiFetch<{ status: string }>("/health")
+      .then((res) => setDbStatus(res.ok ? "connected" : "offline"))
+      .catch(() => setDbStatus("offline"));
+  }, []);
 
   const handleLogout = () => {
     Alert.alert(
@@ -236,6 +250,34 @@ const SettingsScreen: React.FC = () => {
               testID="app-version"
             >
               1.0.0
+            </Text>
+          </View>
+
+          <View style={[styles.separator, { backgroundColor: colors.border }]} />
+
+          <View style={styles.settingRow}>
+            <Text style={[styles.settingLabel, { color: colors.text }]}>
+              Database & Backend
+            </Text>
+            <Text
+              style={[
+                styles.versionText,
+                {
+                  color:
+                    dbStatus === "connected"
+                      ? "#58CC02"
+                      : dbStatus === "checking"
+                      ? "#FF9900"
+                      : colors.textSecondary,
+                  fontWeight: "700",
+                },
+              ]}
+            >
+              {dbStatus === "connected"
+                ? "FastAPI + DynamoDB"
+                : dbStatus === "checking"
+                ? "Checking..."
+                : "Offline (AsyncStorage)"}
             </Text>
           </View>
 
