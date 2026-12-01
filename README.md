@@ -8,39 +8,37 @@ Nimbus is a gamified learning platform that helps users study for AWS certificat
 
 ## Tech Stack
 
-- React Native 0.81 + Expo 54
-- TypeScript
-- React Navigation (native stack + bottom tabs)
-- AsyncStorage for local persistence
-- Jest + fast-check for testing
+- **Mobile App:** React Native 0.88 + Expo SDK 58 + TypeScript
+- **Navigation & Animations:** React Navigation 7, React Native Reanimated 4, Expo Haptics
+- **Backend Microservices:** Python 3.12 + FastAPI (`backend/`)
+- **Database:** Amazon DynamoDB (DynamoDB Local via Docker for dev & CI)
+- **Offline Cache:** AsyncStorage
+- **Testing & CI:** Jest (`jest-expo`) + `fast-check`, Pytest + `moto`, GitHub Actions
 
 ## Getting Started
 
-### Prerequisites
-
-- Node.js 18+
-- Expo CLI (`npx expo`)
-- Android Studio or Xcode (for native builds)
-
-### Install
+### Mobile App (Expo SDK 58)
 
 ```bash
 npm install
+npx expo start --lan   # Mobile (Expo Go) on same Wi-Fi
+npm run web            # Web preview (http://localhost:8081)
 ```
 
-### Run
+### Microservices + DynamoDB Local (Optional — app works offline-first without it)
 
 ```bash
-npm start          # Expo dev server (tunnel mode)
-npm run android    # Android
-npm run ios        # iOS
-npm run web        # Web
+docker-compose up --build
 ```
 
-### Test
+Then set `EXPO_PUBLIC_API_URL=http://localhost:8000` in `.env`.
+
+### Tests
 
 ```bash
-npm test
+npx tsc --noEmit
+npm test -- --watchAll=false
+pytest backend/tests -v
 ```
 
 ## Project Structure

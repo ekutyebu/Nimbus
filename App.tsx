@@ -8,25 +8,28 @@ import { LessonProvider } from "./contexts/LessonContext";
 import { LeaderboardProvider } from "./contexts/LeaderboardContext";
 import { AdventureProvider } from "./contexts/AdventureContext";
 import { SocialProvider } from "./contexts/SocialContext";
+import ErrorBoundary from "./components/ErrorBoundary";
 import AppNavigator from "./navigation";
 
 export default function App() {
   return (
-    <SafeAreaProvider>
-      <ThemeProvider>
-      <UserProvider>
-        <SocialProvider>
-          <LessonProvider>
-            <LeaderboardProvider>
-              <AdventureProvider>
-                <StatusBar barStyle="light-content" />
-                <AppNavigator />
-              </AdventureProvider>
-            </LeaderboardProvider>
-          </LessonProvider>
-        </SocialProvider>
-      </UserProvider>
-      </ThemeProvider>
-    </SafeAreaProvider>
+    <ErrorBoundary>
+      <SafeAreaProvider>
+        <ThemeProvider>
+        <UserProvider>
+          <SocialProvider>
+            <LessonProvider>
+              <LeaderboardProvider>
+                <AdventureProvider>
+                  <StatusBar barStyle="light-content" />
+                  <AppNavigator />
+                </AdventureProvider>
+              </LeaderboardProvider>
+            </LessonProvider>
+          </SocialProvider>
+        </UserProvider>
+        </ThemeProvider>
+      </SafeAreaProvider>
+    </ErrorBoundary>
   );
 }
