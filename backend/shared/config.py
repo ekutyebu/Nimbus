@@ -8,6 +8,7 @@ class Settings(BaseSettings):
     aws_access_key_id: str = "local"
     aws_secret_access_key: str = "local"
     dynamodb_endpoint_url: str | None = None
+    localstack_endpoint_url: str | None = None
 
     jwt_secret: str = "nimbus-dev-secret-change-in-production"
     jwt_algorithm: str = "HS256"

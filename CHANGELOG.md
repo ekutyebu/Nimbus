@@ -2,7 +2,15 @@
 
 All notable changes to **Nimbus** are documented in this file.
 
-## [Unreleased] - Phase 8 (`feat/leagues-audio-and-exams`)
+## [Unreleased] - Phase 9 (`feat/localstack-adventures`)
+
+### Added
+- `docker-compose.yml` & `backend/shared/config.py`: Added `localstack` (`s3,dynamodb,iam,lambda` on port `4566`) and `NIMBUS_LOCALSTACK_ENDPOINT_URL`.
+- `backend/gamification_service/adventure_verifier.py` & `main.py`: Added `POST /adventures/{adventure_id}/verify` to verify real AWS/LocalStack resources.
+- `backend/tests/test_localstack_adventures.py`: Pytest suite verifying S3 bucket checks and adventure completion against `moto`/LocalStack.
+- `services/api.ts` & `screens/AdventureScreen.tsx`: Added "Verify Resource in Sandbox" UI for live LocalStack adventure verification.
+
+## [0.9.0] - Phase 8 (`feat/leagues-audio-and-exams`)
 
 ### Added
 - `utils/leagueUtils.ts` & `utils/__tests__/leagueUtils.test.ts`: 5-tier Weekly Leagues (Bronze → Silver → Gold → Sapphire → Obsidian).
