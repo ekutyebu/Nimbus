@@ -19,6 +19,7 @@ import { Colors } from "../constants/colors";
 import DuolingoButton from "../components/DuolingoButton";
 import HeartsDisplay from "../components/HeartsDisplay";
 import LessonFeedbackSheet from "../components/LessonFeedbackSheet";
+import { playFeedbackSound } from "../utils/soundUtils";
 
 const MAX_HEARTS = 5;
 
@@ -118,18 +119,14 @@ const LessonPlayerScreen: React.FC = () => {
     if (correct) {
       setCorrectAnswers((c) => c + 1);
       setComboCount((c) => c + 1);
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(
-        () => {}
-      );
+      playFeedbackSound("correct", user?.soundEnabled ?? true);
       if (practiceMode) {
         resolveMistake(lessonId, currentStep).catch(() => {});
         setHearts((h) => Math.min(MAX_HEARTS, h + 1));
       }
     } else {
       setComboCount(0);
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(
-        () => {}
-      );
+      playFeedbackSound("wrong", user?.soundEnabled ?? true);
       recordMistake(
         lessonId,
         currentStep,
@@ -171,9 +168,7 @@ const LessonPlayerScreen: React.FC = () => {
         await updateUser({ dailyXP: (user.dailyXP ?? 0) + earnedXP, hearts });
       }
       setXpEarned(earnedXP);
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(
-        () => {}
-      );
+      playFeedbackSound("complete", user?.soundEnabled ?? true);
       setShowCompletionModal(true);
     }
   };

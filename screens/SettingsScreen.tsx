@@ -199,6 +199,26 @@ const SettingsScreen: React.FC = () => {
             </View>
             <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
           </TouchableOpacity>
+
+          <View style={[styles.separator, { backgroundColor: colors.border }]} />
+
+          <View style={styles.settingRow}>
+            <View style={styles.settingTextGroup}>
+              <Text style={[styles.settingLabel, { color: colors.text }]}>
+                Sound Effects
+              </Text>
+              <Text style={[styles.settingSubtitle, { color: colors.textSecondary }]}>
+                Audio feedback during lessons
+              </Text>
+            </View>
+            <Switch
+              value={user?.soundEnabled ?? true}
+              onValueChange={(value) => updateUser({ soundEnabled: value })}
+              trackColor={{ false: colors.border, true: colors.accent }}
+              thumbColor="#FFFFFF"
+              testID="sound-toggle"
+            />
+          </View>
         </View>
 
         {/* About Section */}
@@ -248,6 +268,26 @@ const SettingsScreen: React.FC = () => {
             </Text>
             <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
           </TouchableOpacity>
+
+          <View style={[styles.separator, { backgroundColor: colors.border }]} />
+
+          <View style={styles.settingRow}>
+            <View style={styles.settingTextGroup}>
+              <Text style={[styles.settingLabel, { color: colors.text }]}>
+                Sound Effects
+              </Text>
+              <Text style={[styles.settingSubtitle, { color: colors.textSecondary }]}>
+                Audio feedback during lessons
+              </Text>
+            </View>
+            <Switch
+              value={user?.soundEnabled ?? true}
+              onValueChange={(value) => updateUser({ soundEnabled: value })}
+              trackColor={{ false: colors.border, true: colors.accent }}
+              thumbColor="#FFFFFF"
+              testID="sound-toggle"
+            />
+          </View>
         </View>
 
         {/* Logout Button */}

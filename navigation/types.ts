@@ -24,6 +24,7 @@ export type RootStackParamList = {
   Adventure: undefined;
   UserProfile: UserProfileParams;
   CertificationPath: { roleId: string };
+  CertificationExam: { roleId?: string; title?: string };
   Settings: undefined;
   ChangeLearningPath: undefined;
   Badges: undefined;

@@ -7,10 +7,11 @@ import { Colors } from "../constants/colors";
 import { getCertificationPath } from "../data/certificationPaths";
 import { getJobRoleById } from "../data/jobRoles";
 import CertificationPathView from "../components/CertificationPathView";
+import DuolingoButton from "../components/DuolingoButton";
 
 type Props = NativeStackScreenProps<RootStackParamList, "CertificationPath">;
 
-const CertificationPathScreen: React.FC<Props> = ({ route }) => {
+const CertificationPathScreen: React.FC<Props> = ({ route, navigation }) => {
   const { roleId } = route.params;
   const certificationPath = getCertificationPath(roleId);
   const jobRole = getJobRoleById(roleId);
@@ -25,7 +26,21 @@ const CertificationPathScreen: React.FC<Props> = ({ route }) => {
         <Text style={styles.subtitle}>Certification Path</Text>
 
         {certificationPath ? (
-          <CertificationPathView certificationPath={certificationPath} />
+          <>
+            <CertificationPathView certificationPath={certificationPath} />
+            <View style={{ marginTop: 20 }}>
+              <DuolingoButton
+                title="Start Practice Exam"
+                variant="accent"
+                onPress={() =>
+                  navigation.navigate("CertificationExam", {
+                    roleId,
+                    title: jobRole ? `${jobRole.displayName} Exam` : "AWS Practice Exam",
+                  })
+                }
+              />
+            </View>
+          </>
         ) : (
           <View style={styles.fallback}>
             <Text style={styles.fallbackText}>

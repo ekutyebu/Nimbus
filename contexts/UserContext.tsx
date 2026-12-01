@@ -30,6 +30,7 @@ type User = {
   adventuresCompleted: string[];
   dailyGoal: number;
   notificationsEnabled: boolean;
+  soundEnabled?: boolean;
   hearts?: number;
   dailyXP?: number;
 };

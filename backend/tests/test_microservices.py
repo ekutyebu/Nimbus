@@ -104,6 +104,7 @@ def test_content_and_gamification_flow():
 
     leaderboard = game_client.get("/leaderboard").json()["entries"]
     assert leaderboard[0]["userId"] == user_id
+    assert leaderboard[0]["league"] == "Bronze"
 
 
 def test_notifications_crud():
