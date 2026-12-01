@@ -39,3 +39,25 @@ jobs:
 
       - name: Run Jest test suite
         run: npm test -- --watchAll=false --ci
+
+  backend-checks:
+    name: Python Microservices Pytest
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Pytest suite
+        run: pytest -v

@@ -1,0 +1,79 @@
+services:
+  dynamodb-local:
+    image: amazon/dynamodb-local:latest
+    command: "-jar DynamoDBLocal.jar -sharedDb"
+    ports:
+      - "8006:8000"
+
+  dynamodb-init:
+    build: ./backend
+    depends_on:
+      - dynamodb-local
+    environment:
+      NIMBUS_DYNAMODB_ENDPOINT_URL: http://dynamodb-local:8000
+      NIMBUS_AWS_REGION: us-east-1
+      NIMBUS_AWS_ACCESS_KEY_ID: local
+      NIMBUS_AWS_SECRET_ACCESS_KEY: local
+    command: python -c "from shared.dynamodb import ensure_tables_exist; print('Tables:', ensure_tables_exist())"
+
+  auth-service:
+    build: ./backend
+    depends_on:
+      - dynamodb-init
+    environment:
+      NIMBUS_DYNAMODB_ENDPOINT_URL: http://dynamodb-local:8000
+    command: uvicorn auth_service.main:app --host 0.0.0.0 --port 8001
+    ports:
+      - "8001:8001"
+
+  user-service:
+    build: ./backend
+    depends_on:
+      - dynamodb-init
+    environment:
+      NIMBUS_DYNAMODB_ENDPOINT_URL: http://dynamodb-local:8000
+    command: uvicorn user_service.main:app --host 0.0.0.0 --port 8002
+    ports:
+      - "8002:8002"
+
+  content-service:
+    build: ./backend
+    depends_on:
+      - dynamodb-init
+    environment:
+      NIMBUS_DYNAMODB_ENDPOINT_URL: http://dynamodb-local:8000
+    command: uvicorn content_service.main:app --host 0.0.0.0 --port 8003
+    ports:
+      - "8003:8003"
+
+  gamification-service:
+    build: ./backend
+    depends_on:
+      - dynamodb-init
+    environment:
+      NIMBUS_DYNAMODB_ENDPOINT_URL: http://dynamodb-local:8000
+    command: uvicorn gamification_service.main:app --host 0.0.0.0 --port 8004
+    ports:
+      - "8004:8004"
+
+  notification-service:
+    build: ./backend
+    depends_on:
+      - dynamodb-init
+    environment:
+      NIMBUS_DYNAMODB_ENDPOINT_URL: http://dynamodb-local:8000
+    command: uvicorn notification_service.main:app --host 0.0.0.0 --port 8005
+    ports:
+      - "8005:8005"
+
+  api-gateway:
+    build: ./backend
+    depends_on:
+      - auth-service
+      - user-service
+      - content-service
+      - gamification-service
+      - notification-service
+    command: uvicorn gateway.main:app --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
