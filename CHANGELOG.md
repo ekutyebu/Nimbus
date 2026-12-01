@@ -2,7 +2,16 @@
 
 All notable changes to **Nimbus** are documented in this file.
 
-## [Unreleased] - Phase 5 (`feat/content-and-production`)
+## [Unreleased] - Phase 6 (`feat/aws-docs-sync-and-citations`)
+
+### Added
+- `backend/content_sync/aws_docs_sync.py`: Official AWS Documentation (`github.com/awsdocs`) Markdown ingestion and AWS What's New RSS parser.
+- `backend/content_service/main.py`: Added `POST /sync/aws-docs` and `GET /whats-new` endpoints plus `sourceUrl` / `lastVerifiedAt` fields.
+- `backend/tests/test_content_sync.py`: Pytest coverage for AWS Docs Markdown parsing, RSS parsing, and sync endpoints.
+- `components/LessonFeedbackSheet.tsx` & `screens/LessonPlayerScreen.tsx`: Added "Read Official AWS Docs" citation link when `sourceUrl` is present.
+- `data/lessons/by-service/`: Added official `docs.aws.amazon.com` `sourceUrl` citations to core S3, IAM, EC2, VPC, and DynamoDB lessons.
+
+## [0.6.0] - Phase 5 (`feat/content-and-production`)
 
 ### Added
 - `components/ErrorBoundary.tsx` & `App.tsx`: Global React Error Boundary with recovery UI.

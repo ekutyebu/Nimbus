@@ -13,6 +13,7 @@ export const vpcLessons: Lesson[] = [
     difficulty: "easy",
     xpReward: 50,
     isAdventure: false,
+    sourceUrl: "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html",
     content: [
       {
         type: "text",

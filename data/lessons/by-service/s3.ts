@@ -26,6 +26,7 @@ export const s3Lessons: Lesson[] = [
     difficulty: "easy",
     xpReward: 50,
     isAdventure: false,
+    sourceUrl: "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html",
     content: [
       {
         type: "text",
@@ -52,6 +53,7 @@ export const s3Lessons: Lesson[] = [
     difficulty: "easy",
     xpReward: 50,
     isAdventure: false,
+    sourceUrl: "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html",
     prerequisiteLessons: ["s3_lesson_1"],
     content: [
       {
@@ -79,6 +81,7 @@ export const s3Lessons: Lesson[] = [
     difficulty: "easy",
     xpReward: 50,
     isAdventure: false,
+    sourceUrl: "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html",
     prerequisiteLessons: ["s3_lesson_2"],
     content: [
       {
@@ -170,6 +173,7 @@ export const s3Lessons: Lesson[] = [
     difficulty: "easy",
     xpReward: 50,
     isAdventure: false,
+    sourceUrl: "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html",
     prerequisiteLessons: ["s3_lesson_2"],
     content: [
       {
@@ -197,6 +201,7 @@ export const s3Lessons: Lesson[] = [
     difficulty: "easy",
     xpReward: 50,
     isAdventure: false,
+    sourceUrl: "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html",
     prerequisiteLessons: ["s3_lesson_2"],
     content: [
       {
@@ -224,6 +229,7 @@ export const s3Lessons: Lesson[] = [
     difficulty: "easy",
     xpReward: 50,
     isAdventure: false,
+    sourceUrl: "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html",
     prerequisiteLessons: ["s3_lesson_2"],
     content: [
       {

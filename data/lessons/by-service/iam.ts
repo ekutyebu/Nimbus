@@ -13,6 +13,7 @@ export const iamLessons: Lesson[] = [
     difficulty: "easy",
     xpReward: 50,
     isAdventure: false,
+    sourceUrl: "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html",
     content: [
       {
         type: "text",
@@ -36,6 +37,7 @@ export const iamLessons: Lesson[] = [
     difficulty: "easy",
     xpReward: 50,
     isAdventure: false,
+    sourceUrl: "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html",
     prerequisiteLessons: ["iam_lesson_1"],
     content: [
       {

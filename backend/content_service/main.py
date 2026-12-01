@@ -6,6 +6,11 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
 from shared.dynamodb import get_table
+from content_sync.aws_docs_sync import (
+    OFFICIAL_AWS_SOURCES,
+    fetch_official_aws_doc,
+    fetch_whats_new,
+)
 
 app = FastAPI(title="Nimbus Content Service", version="1.0.0")
 
@@ -19,6 +24,8 @@ class LessonPayload(BaseModel):
     difficulty: str = "easy"
     xpReward: int = 50
     isAdventure: bool = False
+    sourceUrl: str | None = None
+    lastVerifiedAt: str | None = None
     content: list[dict[str, Any]] = []
 
 
@@ -93,3 +100,22 @@ def get_adventure(adventure_id: str):
 def upsert_adventure(payload: AdventurePayload):
     get_table("nimbus_adventures").put_item(Item=payload.model_dump())
     return {"success": True, "adventureId": payload.adventureId}
+
+
+@app.post("/sync/aws-docs")
+async def sync_aws_docs(service: str | None = None):
+    services = [service] if service else list(OFFICIAL_AWS_SOURCES.keys())
+    synced: list[str] = []
+    table = get_table("nimbus_lessons")
+    for svc in services:
+        lesson = await fetch_official_aws_doc(svc)
+        if lesson:
+            table.put_item(Item=lesson)
+            synced.append(lesson["lessonId"])
+    return {"success": True, "syncedLessons": synced}
+
+
+@app.get("/whats-new")
+async def get_whats_new(limit: int = 10):
+    items = await fetch_whats_new(limit=limit)
+    return {"items": items}

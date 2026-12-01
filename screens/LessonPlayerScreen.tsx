@@ -404,6 +404,7 @@ const LessonPlayerScreen: React.FC = () => {
         isCorrect={isStepCorrect}
         correctAnswer={getCorrectDisplay()}
         explanation={currentContent.explanation}
+        sourceUrl={lesson.sourceUrl}
         comboCount={comboCount}
         continueLabel={
           currentStep < totalSteps - 1 ? "Continue" : "Complete Lesson"
