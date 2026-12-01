@@ -74,3 +74,27 @@ export const fetchRemoteNotifications = async (userId: string) => {
   );
   return res.ok && res.data?.notifications ? res.data.notifications : null;
 };
+
+export const recordMistakeRemote = async (
+  userId: string,
+  payload: { lessonId: string; stepIndex: number; question: string }
+) => {
+  if (!isApiConfigured()) return null;
+  const res = await apiFetch<{ success: boolean }>(
+    `/gamification/mistakes/${encodeURIComponent(userId)}`,
+    { method: "POST", body: JSON.stringify(payload) }
+  );
+  return res.ok ? res.data ?? null : null;
+};
+
+export const resolveMistakeRemote = async (
+  userId: string,
+  payload: { lessonId: string; stepIndex: number; awardHeart?: boolean }
+) => {
+  if (!isApiConfigured()) return null;
+  const res = await apiFetch<{ success: boolean; hearts?: number }>(
+    `/gamification/mistakes/${encodeURIComponent(userId)}/resolve`,
+    { method: "POST", body: JSON.stringify(payload) }
+  );
+  return res.ok ? res.data ?? null : null;
+};

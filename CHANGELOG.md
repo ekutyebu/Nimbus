@@ -2,7 +2,16 @@
 
 All notable changes to **Nimbus** are documented in this file.
 
-## [Unreleased] - Phase 6 (`feat/aws-docs-sync-and-citations`)
+## [Unreleased] - Phase 7 (`feat/spaced-repetition-practice`)
+
+### Added
+- `backend/gamification_service/main.py`: Added DynamoDB-backed spaced-repetition endpoints (`POST /mistakes/{user_id}`, `GET /mistakes/{user_id}`, `POST /mistakes/{user_id}/resolve`).
+- `backend/tests/test_spaced_repetition.py`: Pytest suite for recording, counting, listing, and resolving mistakes + heart rewards.
+- `contexts/LessonContext.tsx` & `services/api.ts`: Added persistent `mistakes` state, `recordMistake`, and `resolveMistake` (+1 Heart reward) with backend sync.
+- `screens/DashboardScreen.tsx` & `screens/LessonPlayerScreen.tsx`: Added "Practice Mistakes" card on Dashboard and "Practice Mistakes (+1 Heart)" option in the Out-of-Hearts modal.
+- `contexts/__tests__/LessonContext.mistakes.test.tsx`: Jest tests for spaced-repetition mistake tracking.
+
+## [0.7.0] - Phase 6 (`feat/aws-docs-sync-and-citations`)
 
 ### Added
 - `backend/content_sync/aws_docs_sync.py`: Official AWS Documentation (`github.com/awsdocs`) Markdown ingestion and AWS What's New RSS parser.
