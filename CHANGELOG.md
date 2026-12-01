@@ -19,6 +19,7 @@ All notable changes to **Nimbus** are documented in this file.
 - `screens/DashboardScreen.tsx`: Added `HeartsDisplay` to header and `DailyQuestsCard` to dashboard.
 - `screens/LessonPlayerScreen.tsx`: Added hearts system, combo counter, Check-then-Feedback flow, `match_pairs` and `cli_builder` question types, out-of-hearts modal, and celebration modal.
 - `contexts/UserContext.tsx`: Added optional `hearts` and `dailyXP` fields to `User`.
+- `services/emailService.ts`, `screens/LoginScreen.tsx`, `screens/SignUpScreen.tsx`, `screens/VerificationScreen.tsx`: Added `__DEV__` email fallback when `EXPO_PUBLIC_RESEND_API_KEY` is unset and inline error messages visible on Web and Mobile.
 
 ## [0.1.0] - Phase 1 (`chore/ci-test-baseline`)
 

@@ -7,6 +7,12 @@ export const sendVerificationEmail = async (
   const apiKey = process.env.EXPO_PUBLIC_RESEND_API_KEY;
 
   if (!apiKey) {
+    if (typeof __DEV__ !== "undefined" && __DEV__) {
+      console.warn(
+        `[DEV EMAIL] EXPO_PUBLIC_RESEND_API_KEY is not set — skipping email send. Code for ${email}: ${code}`
+      );
+      return { success: true };
+    }
     console.warn("[EMAIL] EXPO_PUBLIC_RESEND_API_KEY is not set — skipping email send");
     return {
       success: false,

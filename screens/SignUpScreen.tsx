@@ -22,32 +22,39 @@ const SignupScreen = ({ navigation }: any) => {
   const [name, setName] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [confirmPassword, setConfirmPassword] = React.useState("");
+  const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
   const { updateUser } = useUser();
 
   const handleSignup = async () => {
+    setErrorMsg(null);
+    const fail = (msg: string) => {
+      setErrorMsg(msg);
+      Alert.alert("Error", msg);
+    };
+
     // Validate all fields
     if (!email || !name || !password || !confirmPassword) {
-      Alert.alert("Error", "Please fill in all fields");
+      fail("Please fill in all fields");
       return;
     }
 
     if (!validateEmail(email)) {
-      Alert.alert("Error", "Please enter a valid email address");
+      fail("Please enter a valid email address");
       return;
     }
 
     if (!validateName(name)) {
-      Alert.alert("Error", "Name must be at least 2 characters");
+      fail("Name must be at least 2 characters");
       return;
     }
 
     if (!validatePassword(password)) {
-      Alert.alert("Error", "Password must be at least 6 characters");
+      fail("Password must be at least 6 characters");
       return;
     }
 
     if (password !== confirmPassword) {
-      Alert.alert("Error", "Passwords do not match");
+      fail("Passwords do not match");
       return;
     }
 
@@ -58,7 +65,7 @@ const SignupScreen = ({ navigation }: any) => {
     
     if (!result.success) {
       setLoading(false);
-      Alert.alert("Error", result.error || "Failed to create account");
+      fail(result.error || "Failed to create account");
       return;
     }
 
@@ -125,6 +132,13 @@ const SignupScreen = ({ navigation }: any) => {
             value={confirmPassword}
             onChangeText={setConfirmPassword}
           />
+
+          {/* Inline Error Message (visible on Web & Mobile) */}
+          {errorMsg ? (
+            <Text style={{ color: "#FF4B4B", textAlign: "center", marginBottom: 12, fontWeight: "600" }}>
+              {errorMsg}
+            </Text>
+          ) : null}
 
           {/* Sign Up Button */}
           {loading ? (

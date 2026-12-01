@@ -12,18 +12,49 @@ import {
   TouchableOpacity,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import PrimaryButton from "../components/PrimaryButton";
 import { Colors } from "../constants/colors";
-import { verifyEmail, resendVerificationCode } from "../services/auth";
+import { verifyEmail, resendVerificationCode, getVerificationKey } from "../services/auth";
 
 const VerificationScreen = ({ route, navigation }: any) => {
   const { email } = route.params;
   const [code, setCode] = React.useState("");
   const [loading, setLoading] = React.useState(false);
+  const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
+  const [devCode, setDevCode] = React.useState<string | null>(null);
+
+  const loadDevCode = React.useCallback(async () => {
+    if (
+      typeof __DEV__ !== "undefined" &&
+      __DEV__ &&
+      !process.env.EXPO_PUBLIC_RESEND_API_KEY &&
+      email
+    ) {
+      try {
+        const raw = await AsyncStorage.getItem(
+          getVerificationKey(email.toLowerCase())
+        );
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          setDevCode(parsed.code || null);
+        }
+      } catch {
+        // ignore in dev helper
+      }
+    }
+  }, [email]);
+
+  React.useEffect(() => {
+    loadDevCode();
+  }, [loadDevCode]);
 
   const handleSubmit = async () => {
+    setErrorMsg(null);
     if (!code || code.length !== 6) {
-      Alert.alert("Error", "Please enter a 6-digit verification code");
+      const msg = "Please enter a 6-digit verification code";
+      setErrorMsg(msg);
+      Alert.alert("Error", msg);
       return;
     }
 
@@ -32,7 +63,9 @@ const VerificationScreen = ({ route, navigation }: any) => {
     setLoading(false);
 
     if (!result.success) {
-      Alert.alert("Error", result.error || "Verification failed");
+      const msg = result.error || "Verification failed";
+      setErrorMsg(msg);
+      Alert.alert("Error", msg);
       return;
     }
 
@@ -40,11 +73,15 @@ const VerificationScreen = ({ route, navigation }: any) => {
   };
 
   const handleResend = async () => {
+    setErrorMsg(null);
     const result = await resendVerificationCode(email);
     if (!result.success) {
-      Alert.alert("Error", result.error || "Failed to send verification email. Please try again.");
+      const msg = result.error || "Failed to send verification email. Please try again.";
+      setErrorMsg(msg);
+      Alert.alert("Error", msg);
       return;
     }
+    await loadDevCode();
     Alert.alert("Code Sent", "A new verification code has been sent to your email.");
   };
 
@@ -66,6 +103,25 @@ const VerificationScreen = ({ route, navigation }: any) => {
             Enter the 6-digit code sent to {email}
           </Text>
 
+          {devCode ? (
+            <TouchableOpacity
+              onPress={() => setCode(devCode)}
+              style={{
+                backgroundColor: "rgba(255, 153, 0, 0.15)",
+                borderWidth: 1,
+                borderColor: "#FF9900",
+                borderRadius: 10,
+                padding: 10,
+                marginBottom: 16,
+                alignItems: "center",
+              }}
+            >
+              <Text style={{ color: "#FF9900", fontWeight: "700", fontSize: 13 }}>
+                [DEV MODE] Verification Code: {devCode} (Tap to autofill)
+              </Text>
+            </TouchableOpacity>
+          ) : null}
+
           {/* Code Input */}
           <View style={styles.inputContainer}>
             <Text style={styles.label}>Verification Code</Text>
@@ -79,6 +135,13 @@ const VerificationScreen = ({ route, navigation }: any) => {
               maxLength={6}
             />
           </View>
+
+          {/* Inline Error Message (visible on Web & Mobile) */}
+          {errorMsg ? (
+            <Text style={{ color: "#FF4B4B", textAlign: "center", marginBottom: 12, fontWeight: "600" }}>
+              {errorMsg}
+            </Text>
+          ) : null}
 
           {/* Submit Button */}
           {loading ? (

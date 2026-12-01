@@ -21,11 +21,15 @@ const LoginScreen = ({ navigation }: any) => {
   const [loading, setLoading] = React.useState(false);
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
+  const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
   const { loadUserProfile } = useUser();
 
   const handleLogin = async () => {
+    setErrorMsg(null);
     if (!email || !password) {
-      Alert.alert("Error", "Please enter email and password");
+      const msg = "Please enter email and password";
+      setErrorMsg(msg);
+      Alert.alert("Error", msg);
       return;
     }
 
@@ -40,7 +44,9 @@ const LoginScreen = ({ navigation }: any) => {
         navigation.navigate("VerificationScreen", { email });
         return;
       }
-      Alert.alert("Error", result.error || "Login failed");
+      const msg = result.error || "Login failed";
+      setErrorMsg(msg);
+      Alert.alert("Error", msg);
       return;
     }
 
@@ -93,6 +99,13 @@ const LoginScreen = ({ navigation }: any) => {
           <TouchableOpacity>
             <Text style={styles.forgotPassword}>Forgot Password?</Text>
           </TouchableOpacity>
+
+          {/* Inline Error Message (visible on Web & Mobile) */}
+          {errorMsg ? (
+            <Text style={{ color: "#FF4B4B", textAlign: "center", marginBottom: 12, fontWeight: "600" }}>
+              {errorMsg}
+            </Text>
+          ) : null}
 
           {/* Login Button */}
           {loading ? (
