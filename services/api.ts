@@ -98,3 +98,22 @@ export const resolveMistakeRemote = async (
   );
   return res.ok ? res.data ?? null : null;
 };
+
+export const verifyAdventureResource = async (
+  adventureId: string,
+  payload: { userId: string; service: string; resourceName: string }
+) => {
+  if (!isApiConfigured()) {
+    return {
+      verified: false,
+      message: "Set EXPO_PUBLIC_API_URL to verify live resources against LocalStack.",
+    };
+  }
+  const res = await apiFetch<{ verified: boolean; message: string }>(
+    `/gamification/adventures/${encodeURIComponent(adventureId)}/verify`,
+    { method: "POST", body: JSON.stringify(payload) }
+  );
+  return res.ok && res.data
+    ? res.data
+    : { verified: false, message: res.error || "Verification request failed" };
+};

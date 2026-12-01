@@ -9,18 +9,22 @@ import {
   Linking,
   StatusBar,
   Modal,
+  TextInput,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useAdventure } from "../contexts/AdventureContext";
+import { useUser } from "../contexts/UserContext";
 import { getAdventureById } from "../data/adventures/index";
+import { verifyAdventureResource } from "../services/api";
 import { Colors } from "../constants/colors";
 
 const AdventureScreen: React.FC = () => {
   const navigation = useNavigation();
   const route = useRoute<any>();
   const { getAdventureProgress, markStepComplete, isAdventureCompleted } = useAdventure();
+  const { user } = useUser();
   
   const adventureId = route.params?.adventureId || "s3_adventure_1";
   const adventure = getAdventureById(adventureId);
@@ -28,6 +32,8 @@ const AdventureScreen: React.FC = () => {
   
   const [showCompletionModal, setShowCompletionModal] = useState(false);
   const [openStep, setOpenStep] = useState<number | null>(0);
+  const [resourceName, setResourceName] = useState("");
+  const [verifyFeedback, setVerifyFeedback] = useState<string | null>(null);
 
   useEffect(() => {
     // Check if adventure was just completed
@@ -133,6 +139,61 @@ const AdventureScreen: React.FC = () => {
                 )}
               </View>
             ))}
+          </View>
+        </View>
+
+        {/* LocalStack Sandbox Verifier */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Sandbox Verification (LocalStack)</Text>
+          <View style={styles.card}>
+            <TextInput
+              value={resourceName}
+              onChangeText={setResourceName}
+              placeholder={`Enter ${adventure.service.toUpperCase()} resource name (e.g. my-bucket)`}
+              placeholderTextColor="#778DA9"
+              style={{
+                backgroundColor: "#0D1B2A",
+                color: "#FFFFFF",
+                borderRadius: 10,
+                padding: 12,
+                marginBottom: 10,
+                borderWidth: 1,
+                borderColor: "#334155",
+              }}
+            />
+            <TouchableOpacity
+              onPress={async () => {
+                if (!resourceName.trim()) return;
+                const res = await verifyAdventureResource(adventureId, {
+                  userId: user?.userId || "guest",
+                  service: adventure.service,
+                  resourceName: resourceName.trim(),
+                });
+                setVerifyFeedback(res.message);
+                if (res.verified) {
+                  for (const s of steps) {
+                    if (!s.completed) {
+                      await markStepComplete(adventureId, s.stepId, true);
+                    }
+                  }
+                }
+              }}
+              style={{
+                backgroundColor: "#58CC02",
+                borderRadius: 10,
+                paddingVertical: 12,
+                alignItems: "center",
+              }}
+            >
+              <Text style={{ color: "#FFFFFF", fontWeight: "800" }}>
+                Verify Resource in Sandbox
+              </Text>
+            </TouchableOpacity>
+            {verifyFeedback ? (
+              <Text style={{ color: "#7CE8F4", marginTop: 10, fontSize: 13 }}>
+                {verifyFeedback}
+              </Text>
+            ) : null}
           </View>
         </View>
 

@@ -5,6 +5,14 @@ services:
     ports:
       - "8006:8000"
 
+  localstack:
+    image: localstack/localstack:latest
+    environment:
+      SERVICES: s3,dynamodb,iam,lambda
+      DEFAULT_REGION: us-east-1
+    ports:
+      - "4566:4566"
+
   dynamodb-init:
     build: ./backend
     depends_on:
@@ -50,8 +58,10 @@ services:
     build: ./backend
     depends_on:
       - dynamodb-init
+      - localstack
     environment:
       NIMBUS_DYNAMODB_ENDPOINT_URL: http://dynamodb-local:8000
+      NIMBUS_LOCALSTACK_ENDPOINT_URL: http://localstack:4566
     command: uvicorn gamification_service.main:app --host 0.0.0.0 --port 8004
     ports:
       - "8004:8004"

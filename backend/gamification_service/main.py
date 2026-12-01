@@ -7,6 +7,7 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 from shared.dynamodb import get_table
+from gamification_service.adventure_verifier import verify_aws_resource
 
 app = FastAPI(title="Nimbus Gamification Service", version="1.0.0")
 
@@ -34,6 +35,12 @@ class ResolveMistakeRequest(BaseModel):
     lessonId: str
     stepIndex: int = Field(ge=0)
     awardHeart: bool = True
+
+
+class VerifyAdventureRequest(BaseModel):
+    userId: str
+    service: str
+    resourceName: str
 
 
 def calculate_level(xp: int) -> int:
@@ -238,3 +245,22 @@ def resolve_mistake(user_id: str, payload: ResolveMistakeRequest):
             )
 
     return {"success": True, "hearts": hearts}
+
+
+@app.post("/adventures/{adventure_id}/verify")
+def verify_adventure(adventure_id: str, payload: VerifyAdventureRequest):
+    verified, message = verify_aws_resource(payload.service, payload.resourceName)
+    if not verified:
+        return {"verified": False, "message": message}
+
+    now_iso = datetime.now(timezone.utc).isoformat()
+    get_table("nimbus_progress").put_item(
+        Item={
+            "userId": payload.userId,
+            "itemId": f"adventure#{adventure_id}",
+            "completed": True,
+            "resourceName": payload.resourceName,
+            "completedAt": now_iso,
+        }
+    )
+    return {"verified": True, "message": message, "adventureId": adventure_id}
