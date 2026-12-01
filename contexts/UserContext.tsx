@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { getSession, clearSession } from "../services/auth";
+import { syncUserProfile } from "../services/api";
 
 export type Badge = {
   level: number;
@@ -149,6 +150,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     }
     const updatedUser = { ...user, ...updates };
     await saveUser(updatedUser);
+    syncUserProfile(updatedUser.userId, updates).catch(() => {});
   };
 
   const loadUserProfile = async (userId: string) => {

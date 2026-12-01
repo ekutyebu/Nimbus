@@ -1,6 +1,76 @@
-export const getLessons = async () => {
-  return [
-    { id: "1", title: "Intro to S3", xp: 100 },
-    { id: "2", title: "EC2 Basics", xp: 120 }
-  ];
+import { apiFetch, isApiConfigured } from "./apiClient";
+import { lessons as localLessons } from "../data/lessons";
+import { Lesson } from "../types/lesson";
+import { LeaderboardEntry } from "../types/leaderboard";
+
+export const getLessons = async (service?: string): Promise<Lesson[]> => {
+  if (isApiConfigured()) {
+    const query = service ? `?service=${encodeURIComponent(service)}` : "";
+    const res = await apiFetch<{ lessons: Lesson[] }>(`/content/lessons${query}`);
+    if (res.ok && res.data?.lessons?.length) {
+      return res.data.lessons;
+    }
+  }
+  return service
+    ? localLessons.filter((l) => l.service === service)
+    : localLessons;
+};
+
+export const syncLessonCompletion = async (payload: {
+  lessonId: string;
+  userId: string;
+  baseXP: number;
+  difficulty: string;
+  score: number;
+}) => {
+  if (!isApiConfigured()) return null;
+  const res = await apiFetch<{
+    success: boolean;
+    xpEarned: number;
+    totalXP: number;
+    level: number;
+    streakDays: number;
+  }>(`/gamification/lessons/${encodeURIComponent(payload.lessonId)}/complete`, {
+    method: "POST",
+    body: JSON.stringify({
+      userId: payload.userId,
+      baseXP: payload.baseXP,
+      difficulty: payload.difficulty,
+      score: payload.score,
+    }),
+  });
+  return res.ok ? res.data ?? null : null;
+};
+
+export const syncUserProfile = async (
+  userId: string,
+  updates: Record<string, unknown>
+) => {
+  if (!isApiConfigured()) return null;
+  const res = await apiFetch<Record<string, unknown>>(
+    `/users/users/${encodeURIComponent(userId)}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(updates),
+    }
+  );
+  return res.ok ? res.data ?? null : null;
+};
+
+export const fetchRemoteLeaderboard = async (
+  limit = 20
+): Promise<LeaderboardEntry[] | null> => {
+  if (!isApiConfigured()) return null;
+  const res = await apiFetch<{ entries: LeaderboardEntry[] }>(
+    `/gamification/leaderboard?limit=${limit}`
+  );
+  return res.ok && res.data?.entries ? res.data.entries : null;
+};
+
+export const fetchRemoteNotifications = async (userId: string) => {
+  if (!isApiConfigured()) return null;
+  const res = await apiFetch<{ notifications: any[] }>(
+    `/notifications/notifications/${encodeURIComponent(userId)}`
+  );
+  return res.ok && res.data?.notifications ? res.data.notifications : null;
 };

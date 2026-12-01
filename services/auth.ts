@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Crypto from "expo-crypto";
 import { sendVerificationEmail } from "./emailService";
+import { apiFetch, isApiConfigured } from "./apiClient";
 
 const USERS_STORAGE_KEY = "@nimbus_users";
 const CURRENT_USER_KEY = "@nimbus_current_user";
@@ -98,6 +99,19 @@ export const signUp = async (
     return { success: false, error: "Name must be at least 2 characters" };
   }
 
+  if (isApiConfigured()) {
+    const remote = await apiFetch<{ success: boolean; userId: string }>("/auth/signup", {
+      method: "POST",
+      body: JSON.stringify({ email: email.toLowerCase(), password, name }),
+    });
+    if (remote.ok && remote.data) {
+      return { success: true, userId: remote.data.userId };
+    }
+    if (remote.status > 0) {
+      return { success: false, error: remote.error || "Failed to create account" };
+    }
+  }
+
   // Check if user already exists
   const users = await getAllUsers();
   const existingUser = users.find((u) => u.email.toLowerCase() === email.toLowerCase());
@@ -159,6 +173,17 @@ export const verifyEmail = async (
   code: string
 ): Promise<AuthResult> => {
   const normalizedEmail = email.toLowerCase();
+
+  if (isApiConfigured()) {
+    const remote = await apiFetch<{ success: boolean }>("/auth/verify-email", {
+      method: "POST",
+      body: JSON.stringify({ email: normalizedEmail, code }),
+    });
+    if (remote.ok) return { success: true };
+    if (remote.status > 0) {
+      return { success: false, error: remote.error || "Invalid verification code" };
+    }
+  }
   const key = getVerificationKey(normalizedEmail);
   const entryData = await AsyncStorage.getItem(key);
 
@@ -233,6 +258,29 @@ export const login = async (
   // Validate inputs
   if (!email || !password) {
     return { success: false, error: "Email and password are required" };
+  }
+
+  if (isApiConfigured()) {
+    const remote = await apiFetch<{
+      success: boolean;
+      accessToken: string;
+      user: StoredUser;
+    }>("/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email: email.toLowerCase(), password }),
+    });
+    if (remote.ok && remote.data) {
+      const sessionData: SessionData = {
+        token: remote.data.accessToken,
+        userId: remote.data.user.userId,
+      };
+      await AsyncStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(sessionData));
+      await AsyncStorage.setItem(CURRENT_USER_KEY, remote.data.user.userId);
+      return { success: true, user: remote.data.user };
+    }
+    if (remote.status > 0) {
+      return { success: false, error: remote.error || "Invalid email or password" };
+    }
   }
 
   const users = await getAllUsers();

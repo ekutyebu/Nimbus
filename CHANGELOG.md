@@ -2,7 +2,19 @@
 
 All notable changes to **Nimbus** are documented in this file.
 
-## [Unreleased] - Phase 3 (`feat/microservices-core`)
+## [Unreleased] - Phase 4 (`feat/api-integration`)
+
+### Added
+- `services/apiClient.ts`: Typed HTTP client for the FastAPI API Gateway (`EXPO_PUBLIC_API_URL`) with JWT Bearer injection, request timeouts, and offline fallback.
+- `services/__tests__/apiClient.test.ts`: Unit tests for `apiClient` and offline-first `api.ts` fallbacks.
+- `.env.example`: Documented `EXPO_PUBLIC_API_URL`.
+
+### Changed
+- `services/api.ts`: Replaced stub with real Gateway endpoints (`getLessons`, `syncLessonCompletion`, `syncUserProfile`, `fetchRemoteLeaderboard`, `fetchRemoteNotifications`) with automatic local fallback.
+- `services/auth.ts`: Wired `signUp`, `verifyEmail`, and `login` to `auth-service` when `EXPO_PUBLIC_API_URL` is set, preserving local `AsyncStorage` mode when offline.
+- `contexts/UserContext.tsx`, `contexts/LessonContext.tsx`, `contexts/LeaderboardContext.tsx`: Integrated background sync and live leaderboard fetching with offline-first persistence.
+
+## [0.3.0] - Phase 3 (`feat/microservices-core`)
 
 ### Added
 - `backend/shared/`: Shared Pydantic settings (`config.py`), DynamoDB table definitions & bootstrapper (`dynamodb.py`), and PBKDF2-HMAC-SHA256 + JWT security (`security.py`).
