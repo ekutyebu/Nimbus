@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
 import { LeaderboardData, LeaderboardPeriod, LeaderboardEntry } from "../types/leaderboard";
 import { getMockLeaderboardData } from "../data/leaderboardMock";
+import { fetchRemoteLeaderboard } from "../services/api";
 import { useUser } from "./UserContext";
 import { useSocial } from "./SocialContext";
 
@@ -33,11 +34,19 @@ export const LeaderboardProvider = ({ children }: { children: ReactNode }) => {
       // Simulate API delay
       await new Promise(resolve => setTimeout(resolve, 300));
       
-      let entries = getMockLeaderboardData(currentPeriod, {
-        userId: user.userId,
-        name: user.name,
-        xp: user.xp,
-      });
+      const remoteEntries = await fetchRemoteLeaderboard();
+      let entries =
+        remoteEntries && remoteEntries.length > 0
+          ? remoteEntries.map((e) => ({
+              ...e,
+              adventureBonus: e.adventureBonus ?? 0,
+              score: e.score ?? e.xpEarned,
+            }))
+          : getMockLeaderboardData(currentPeriod, {
+              userId: user.userId,
+              name: user.name,
+              xp: user.xp,
+            });
 
       // When period is "friends", filter to only friends (plus current user)
       if (currentPeriod === "friends") {

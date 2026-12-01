@@ -3,6 +3,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { LessonProgress } from "../types/lesson";
 import { useUser } from "./UserContext";
 import { validateAndUpdateStreak } from "../utils/streakUtils";
+import { syncLessonCompletion } from "../services/api";
 
 type LessonContextType = {
   progress: Record<string, LessonProgress>;
@@ -147,7 +148,15 @@ export const LessonProvider = ({ children }: { children: ReactNode }) => {
     }
 
     await updateUser(updates);
-    
+
+    syncLessonCompletion({
+      lessonId,
+      userId: user.userId,
+      baseXP: lesson.xpReward,
+      difficulty: lesson.difficulty,
+      score,
+    }).catch(() => {});
+
     console.log('Lesson completion finished');
 
     return xpEarned;
