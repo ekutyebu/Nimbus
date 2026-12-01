@@ -1,4 +1,8 @@
-import { CodeFrame } from "react-native/Libraries/Core/Devtools/symbolicateStackTrace";
+export interface CodeFrame {
+  content: string;
+  location?: { [key: string]: any; row: number; column: number } | null;
+  fileName: string;
+}
 
 export type LessonContentType =
   | "text"

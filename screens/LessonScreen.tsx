@@ -30,15 +30,16 @@ const LessonScreen: React.FC = () => {
         </View>
 
         {/* Progress Bar */}
-        <Progress.Bar
-          progress={0.25}
-          width={null}
-          color="#FFB703"
-          unfilledColor="#1B263B"
-          borderWidth={0}
-          height={6}
-          style={styles.progressBar}
-        />
+        <View style={styles.progressBar}>
+          <Progress.Bar
+            progress={0.25}
+            width={null}
+            color="#FFB703"
+            unfilledColor="#1B263B"
+            borderWidth={0}
+            height={6}
+          />
+        </View>
 
         {/* Lesson Image */}
         <Image

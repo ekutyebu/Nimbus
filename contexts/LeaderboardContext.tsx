@@ -32,7 +32,7 @@ export const LeaderboardProvider = ({ children }: { children: ReactNode }) => {
     setLoading(true);
     try {
       // Simulate API delay
-      await new Promise(resolve => setTimeout(resolve, 300));
+      await new Promise<void>(resolve => setTimeout(resolve, 300));
       
       const remoteEntries = await fetchRemoteLeaderboard();
       let entries =

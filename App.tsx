@@ -19,7 +19,7 @@ export default function App() {
           <LessonProvider>
             <LeaderboardProvider>
               <AdventureProvider>
-                <StatusBar barStyle="light-content" backgroundColor="#0D1B2A" />
+                <StatusBar barStyle="light-content" />
                 <AppNavigator />
               </AdventureProvider>
             </LeaderboardProvider>
