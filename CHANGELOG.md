@@ -2,6 +2,12 @@
 
 All notable changes to **Nimbus** are documented in this file.
 
+## [Unreleased] - Duolingo Combo Audio & Daily Goal Picker (`feat/duolingo-sounds-and-onboarding-polish`)
+
+### Changed
+- `utils/soundUtils.ts` & `screens/LessonPlayerScreen.tsx`: Added rising pitch chimes for consecutive correct combos and a 3-note victory arpeggio on lesson completion.
+- `screens/CreateProfileStep2Screen.tsx`: Added Duolingo-style 4-tier Daily Goal picker (`Casual`, `Regular`, `Serious`, `Intense`) and fixed onboarding completion navigation target to `Learn`.
+
 ## [Unreleased] - Duolingo Heart Regen Timer & Mistakes Drill (`feat/duolingo-hearts-timer-and-mistakes-drill`)
 
 ### Added

@@ -118,9 +118,10 @@ const LessonPlayerScreen: React.FC = () => {
     setShowFeedback(true);
 
     if (correct) {
+      const nextCombo = comboCount + 1;
       setCorrectAnswers((c) => c + 1);
-      setComboCount((c) => c + 1);
-      playFeedbackSound("correct", user?.soundEnabled ?? true);
+      setComboCount(nextCombo);
+      playFeedbackSound("correct", user?.soundEnabled ?? true, nextCombo);
       if (practiceMode) {
         resolveMistake(lessonId, currentStep).catch(() => {});
         setHearts((h) => Math.min(MAX_HEARTS, h + 1));
