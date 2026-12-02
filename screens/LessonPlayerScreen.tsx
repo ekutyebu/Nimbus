@@ -15,10 +15,12 @@ import { useRoute, useNavigation } from "@react-navigation/native";
 import { getLessonById } from "../data/lessons/index";
 import { useLesson } from "../contexts/LessonContext";
 import { useUser } from "../contexts/UserContext";
+import { useTheme } from "../contexts/ThemeContext";
 import { Colors } from "../constants/colors";
 import DuolingoButton from "../components/DuolingoButton";
 import HeartsDisplay from "../components/HeartsDisplay";
 import LessonFeedbackSheet from "../components/LessonFeedbackSheet";
+import NimbusMascot from "../components/NimbusMascot";
 import { playFeedbackSound } from "../utils/soundUtils";
 import { computeHeartRegen, formatCountdown } from "../utils/heartRegen";
 
@@ -29,6 +31,8 @@ const LessonPlayerScreen: React.FC = () => {
   const navigation = useNavigation<any>();
   const { completeLesson, mistakes, recordMistake, resolveMistake } = useLesson();
   const { user, updateUser } = useUser();
+  const { theme, colors } = useTheme();
+  const isDark = theme === "dark";
 
   const lessonId = route.params?.lessonId || "s3_lesson_1";
   const initialStep = typeof route.params?.stepIndex === "number" ? route.params.stepIndex : 0;
@@ -194,31 +198,47 @@ const LessonPlayerScreen: React.FC = () => {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#0D1B2A" }}>
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 180 }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
+      <ScrollView
+        contentContainerStyle={{
+          padding: 16,
+          paddingBottom: 180,
+          alignItems: "center",
+        }}
+      >
+        <View style={{ width: "100%", maxWidth: 700 }}>
         {/* Top Duolingo Bar */}
         <View style={styles.header}>
           <TouchableOpacity
             onPress={() => navigation.goBack()}
             accessibilityLabel="Close lesson"
           >
-            <Ionicons name="close" size={26} color="#AAB4BE" />
+            <Ionicons name="close" size={26} color={colors.textSecondary} />
           </TouchableOpacity>
           <View style={{ flex: 1 }}>
             <Progress.Bar
               progress={progress}
               width={null}
               color="#58CC02"
-              unfilledColor="#1B263B"
+              unfilledColor={isDark ? "#1B263B" : "#E5E7EB"}
               borderWidth={0}
-              height={12}
-              borderRadius={6}
+              height={14}
+              borderRadius={7}
             />
           </View>
           <HeartsDisplay hearts={hearts} maxHearts={MAX_HEARTS} />
         </View>
 
-        <Text style={styles.title}>{lesson.title}</Text>
+        {comboCount >= 2 && (
+          <View style={styles.comboPill}>
+            <Ionicons name="flame" size={14} color="#FF9900" />
+            <Text style={styles.comboPillText}>
+              {comboCount} IN A ROW!
+            </Text>
+          </View>
+        )}
+
+        <Text style={[styles.title, { color: colors.text }]}>{lesson.title}</Text>
 
         {practiceMode && (
           <View style={styles.practicePill}>
@@ -249,10 +269,23 @@ const LessonPlayerScreen: React.FC = () => {
 
         {/* Quiz Block */}
         {currentContent.type === "quiz" && (
-          <View style={styles.quizContainer}>
-            <Text style={styles.quizTitle}>{currentContent.question}</Text>
+          <View
+            style={[
+              styles.quizContainer,
+              { backgroundColor: colors.card, borderColor: colors.border },
+            ]}
+          >
+            <Text style={[styles.taskKicker, { color: "#1CB0F6" }]}>
+              SELECT THE CORRECT ANSWER
+            </Text>
+            <View style={{ marginBottom: 14 }}>
+              <NimbusMascot
+                message={currentContent.question || "Choose the best AWS answer:"}
+                accentColor="#1CB0F6"
+              />
+            </View>
 
-            {currentContent.options?.map((option) => {
+            {currentContent.options?.map((option, idx) => {
               const isSelected = selectedOption === option;
               const isCorrect = option === currentContent.correctAnswer;
               const showCorrect = showFeedback && isCorrect;
@@ -263,6 +296,10 @@ const LessonPlayerScreen: React.FC = () => {
                   key={option}
                   style={[
                     styles.optionButton,
+                    {
+                      backgroundColor: colors.background,
+                      borderColor: colors.border,
+                    },
                     isSelected && !showFeedback && styles.optionSelected,
                     showCorrect && styles.optionCorrect,
                     showIncorrect && styles.optionIncorrect,
@@ -274,9 +311,33 @@ const LessonPlayerScreen: React.FC = () => {
                   }}
                   disabled={showFeedback}
                 >
+                  <View
+                    style={[
+                      styles.optionIndexBadge,
+                      {
+                        borderColor: isSelected
+                          ? "#1CB0F6"
+                          : showCorrect
+                          ? "#58CC02"
+                          : showIncorrect
+                          ? "#FF4B4B"
+                          : colors.border,
+                      },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.optionIndexText,
+                        { color: isSelected ? "#1CB0F6" : colors.textSecondary },
+                      ]}
+                    >
+                      {idx + 1}
+                    </Text>
+                  </View>
                   <Text
                     style={[
                       styles.optionText,
+                      { color: colors.text },
                       isSelected && !showFeedback && styles.optionTextSelected,
                       showCorrect && styles.optionTextCorrect,
                       showIncorrect && styles.optionTextIncorrect,
@@ -388,6 +449,7 @@ const LessonPlayerScreen: React.FC = () => {
             </View>
           </View>
         )}
+        </View>
       </ScrollView>
 
       {/* Bottom Action Bar (when feedback drawer is hidden) */}
@@ -555,8 +617,35 @@ const styles = StyleSheet.create({
   quizContainer: {
     marginTop: 8,
     backgroundColor: "#1B263B",
-    borderRadius: 16,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderBottomWidth: 3,
     padding: 16,
+  },
+  comboPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
+    backgroundColor: "rgba(255, 153, 0, 0.16)",
+    borderColor: "#FF9900",
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    marginBottom: 10,
+    gap: 5,
+  },
+  comboPillText: {
+    color: "#FF9900",
+    fontSize: 11,
+    fontWeight: "900",
+    letterSpacing: 0.4,
+  },
+  taskKicker: {
+    fontSize: 11,
+    fontWeight: "900",
+    letterSpacing: 0.8,
+    marginBottom: 10,
   },
   quizTitle: {
     color: "#fff",
@@ -565,14 +654,29 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   optionButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
     backgroundColor: "#14213D",
     borderRadius: 14,
-    paddingVertical: 15,
-    paddingHorizontal: 16,
+    paddingVertical: 14,
+    paddingHorizontal: 14,
     borderWidth: 2,
     borderBottomWidth: 4,
     borderColor: "#26354D",
     marginBottom: 12,
+  },
+  optionIndexBadge: {
+    width: 28,
+    height: 28,
+    borderRadius: 8,
+    borderWidth: 1.5,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  optionIndexText: {
+    fontSize: 12,
+    fontWeight: "900",
   },
   optionSelected: {
     borderColor: "#1CB0F6",

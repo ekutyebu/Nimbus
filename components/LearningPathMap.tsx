@@ -171,6 +171,16 @@ const LearningPathMap: React.FC<LearningPathMapProps> = ({
 
         return (
           <View key={`unit-${unit.unitIndex}`} style={styles.unitSection}>
+            {unit.unitIndex > 1 && selectedUnitFilter === null && (
+              <View style={styles.unitDividerRow}>
+                <View style={[styles.unitDividerLine, { backgroundColor: colors.border }]} />
+                <Text style={[styles.unitDividerText, { color: colors.textSecondary }]}>
+                  UNIT {unit.unitIndex}
+                </Text>
+                <View style={[styles.unitDividerLine, { backgroundColor: colors.border }]} />
+              </View>
+            )}
+
             {/* Duolingo Unit Header Banner with Guidebook Button */}
             <View
               style={[
@@ -194,7 +204,8 @@ const LearningPathMap: React.FC<LearningPathMapProps> = ({
                 style={styles.guidebookBtn}
                 accessibilityLabel="Open Unit Guidebook"
               >
-                <Ionicons name="book-outline" size={20} color="#FFFFFF" />
+                <Ionicons name="book-outline" size={18} color="#FFFFFF" />
+                <Text style={styles.guidebookBtnText}>GUIDEBOOK</Text>
               </TouchableOpacity>
             </View>
 
@@ -396,12 +407,38 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   guidebookBtn: {
-    width: 40,
-    height: 40,
+    flexDirection: "row",
+    paddingHorizontal: 12,
+    height: 38,
     borderRadius: 12,
-    backgroundColor: "rgba(0,0,0,0.2)",
+    backgroundColor: "rgba(0,0,0,0.22)",
+    borderBottomWidth: 3,
+    borderBottomColor: "rgba(0,0,0,0.28)",
     alignItems: "center",
     justifyContent: "center",
+    gap: 6,
+  },
+  guidebookBtnText: {
+    color: "#FFFFFF",
+    fontSize: 11,
+    fontWeight: "900",
+    letterSpacing: 0.5,
+  },
+  unitDividerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 16,
+    gap: 10,
+  },
+  unitDividerLine: {
+    flex: 1,
+    height: 2,
+    opacity: 0.5,
+  },
+  unitDividerText: {
+    fontSize: 12,
+    fontWeight: "900",
+    letterSpacing: 1,
   },
   mascotContainer: {
     marginBottom: 12,
