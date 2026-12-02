@@ -20,6 +20,7 @@ import DuolingoButton from "../components/DuolingoButton";
 import HeartsDisplay from "../components/HeartsDisplay";
 import LessonFeedbackSheet from "../components/LessonFeedbackSheet";
 import { playFeedbackSound } from "../utils/soundUtils";
+import { computeHeartRegen, formatCountdown } from "../utils/heartRegen";
 
 const MAX_HEARTS = 5;
 
@@ -217,6 +218,15 @@ const LessonPlayerScreen: React.FC = () => {
         </View>
 
         <Text style={styles.title}>{lesson.title}</Text>
+
+        {practiceMode && (
+          <View style={styles.practicePill}>
+            <Ionicons name="fitness" size={14} color="#FF4B4B" />
+            <Text style={styles.practicePillText}>
+              MISTAKES DRILL • +1 ❤️ PER FIX
+            </Text>
+          </View>
+        )}
 
         {/* Text Block */}
         {currentContent.type === "text" && (
@@ -427,7 +437,11 @@ const LessonPlayerScreen: React.FC = () => {
             <Ionicons name="heart-dislike" size={56} color="#FF4B4B" />
             <Text style={styles.modalTitle}>Out of Hearts!</Text>
             <Text style={styles.modalScore}>
-              Refill your hearts to keep learning AWS without losing progress.
+              Next ❤️ refills in{" "}
+              {formatCountdown(
+                computeHeartRegen(hearts, user?.lastHeartLostAt).nextHeartInSeconds
+              )}
+              , or practice your mistakes now!
             </Text>
             {mistakes.length > 0 && (
               <DuolingoButton
@@ -494,6 +508,25 @@ const styles = StyleSheet.create({
     fontSize: 22,
     fontWeight: "800",
     marginBottom: 16,
+  },
+  practicePill: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
+    backgroundColor: "rgba(255, 75, 75, 0.16)",
+    borderColor: "#FF4B4B",
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    marginBottom: 14,
+    gap: 6,
+  },
+  practicePillText: {
+    color: "#FF4B4B",
+    fontSize: 11,
+    fontWeight: "900",
+    letterSpacing: 0.4,
   },
   textContent: {
     marginBottom: 20,

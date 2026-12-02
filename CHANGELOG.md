@@ -2,6 +2,16 @@
 
 All notable changes to **Nimbus** are documented in this file.
 
+## [Unreleased] - Duolingo Heart Regen Timer & Mistakes Drill (`feat/duolingo-hearts-timer-and-mistakes-drill`)
+
+### Added
+- `utils/heartRegen.ts`: Added 5-minute automatic heart regeneration calculation (`computeHeartRegen`) and `MM:SS` countdown formatter (`formatCountdown`).
+
+### Changed
+- `contexts/UserContext.tsx`: Added `lastHeartLostAt` tracking and automatic 30-second heart regeneration check when `hearts < 5`.
+- `components/TopResourceBar.tsx`: Added optional `nextHeartInSeconds` countdown pill next to `HeartsDisplay` when hearts are below 5.
+- `screens/LessonPlayerScreen.tsx`: Added `MISTAKES DRILL • +1 ❤️ PER FIX` pill in practice mode and live heart refill countdown inside the Out of Hearts modal.
+
 ## [Unreleased] - Duolingo Unit Guidebook & Section Switcher (`feat/duolingo-path-popovers-and-guidebook`)
 
 ### Added
