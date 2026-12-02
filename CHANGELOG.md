@@ -2,6 +2,14 @@
 
 All notable changes to **Nimbus** are documented in this file.
 
+## [Unreleased] - Duolingo Unit Guidebook & Section Switcher (`feat/duolingo-path-popovers-and-guidebook`)
+
+### Added
+- `components/UnitGuidebookModal.tsx`: Added Duolingo-style Unit Guidebook modal displaying unit lesson takeaways, AWS CLI snippets, quick-jump buttons, and official AWS Docs links.
+
+### Changed
+- `components/LearningPathMap.tsx`: Wired `UnitGuidebookModal` to the Unit Banner guidebook button and added a horizontal Section/Unit switcher pill bar when multiple units exist.
+
 ## [Unreleased] - Duolingo Web Sidebar (`feat/duolingo-web-sidebar-and-rail`)
 
 ### Added
