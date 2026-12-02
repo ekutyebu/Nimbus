@@ -32,38 +32,39 @@ const MainApp: React.FC = () => {
         },
         tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.textSecondary,
-        tabBarIcon: ({ color, focused }) => {
+        tabBarIcon: ({ focused }) => {
           let iconName: keyof typeof Ionicons.glyphMap = "home-outline";
-          let activeColor = colors.accent;
+          let duoColor = "#58CC02";
+          const awsHighlight = "#FF9900";
 
           switch (route.name) {
             case "Learn":
               iconName = focused ? "home" : "home-outline";
-              activeColor = "#FF9900";
+              duoColor = "#58CC02";
               break;
             case "Practice":
               iconName = focused ? "barbell" : "barbell-outline";
-              activeColor = "#1CB0F6";
+              duoColor = "#1CB0F6";
               break;
             case "Leagues":
               iconName = focused ? "shield" : "shield-outline";
-              activeColor = "#FFD700";
+              duoColor = "#FFC800";
               break;
             case "Quests":
               iconName = focused ? "gift" : "gift-outline";
-              activeColor = "#58CC02";
+              duoColor = "#FF9600";
               break;
             case "Feed":
               iconName = focused ? "notifications" : "notifications-outline";
-              activeColor = "#FF9900";
+              duoColor = "#FF4B4B";
               break;
             case "Profile":
               iconName = focused ? "person" : "person-outline";
-              activeColor = "#CE82FF";
+              duoColor = "#CE82FF";
               break;
             case "Subscription":
               iconName = focused ? "sparkles" : "sparkles-outline";
-              activeColor = "#1CB0F6";
+              duoColor = "#2B70C9";
               break;
           }
 
@@ -72,8 +73,8 @@ const MainApp: React.FC = () => {
               style={[
                 styles.iconBox,
                 focused && {
-                  backgroundColor: `${activeColor}22`,
-                  borderColor: activeColor,
+                  backgroundColor: "rgba(255, 153, 0, 0.16)",
+                  borderColor: awsHighlight,
                   borderWidth: 2,
                 },
               ]}
@@ -81,7 +82,7 @@ const MainApp: React.FC = () => {
               <Ionicons
                 name={iconName}
                 size={23}
-                color={focused ? activeColor : color}
+                color={focused ? awsHighlight : duoColor}
               />
             </View>
           );
