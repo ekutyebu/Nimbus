@@ -2,6 +2,11 @@
 
 All notable changes to **Nimbus** are documented in this file.
 
+## [Unreleased] - Leagues Tab Duolingo Upgrade (`feat/tab-leagues-duolingo`)
+
+### Changed
+- `screens/LeaderBoardScreen.tsx`: Upgraded Leagues tab with `TopResourceBar`, 5-tier League strip (Bronze through Obsidian) with weekly countdown timer, Top-3 podium, Promotion/Demotion zone dividers, and responsive Web/Mobile Light & Dark AWS styling.
+
 ## [Unreleased] - Quests & AWS Shop Tab (`feat/tab-quests-and-shop`)
 
 ### Changed
