@@ -64,7 +64,9 @@ export default function LeaderboardScreen() {
   const entries = leaderboardData?.entries ?? [];
   const topThree = entries.slice(0, 3);
   const totalEntries = entries.length;
-  const demotionStartIndex = totalEntries > 6 ? totalEntries - 3 : -1;
+  const promotionCount = totalEntries >= 6 ? 3 : totalEntries >= 3 ? 2 : 1;
+  const demotionStartIndex =
+    totalEntries >= 6 ? totalEntries - 3 : totalEntries >= 4 ? totalEntries - 1 : -1;
 
   const nextTierPct = leagueStatus.nextTier
     ? Math.min(
@@ -282,7 +284,7 @@ export default function LeaderboardScreen() {
                 <View style={styles.zoneBanner}>
                   <View style={[styles.zoneLine, { backgroundColor: "#58CC02" }]} />
                   <Text style={[styles.zoneText, { color: "#58CC02" }]}>
-                    ▲ PROMOTION ZONE
+                    ▲ PROMOTION ZONE (TOP {promotionCount})
                   </Text>
                   <View style={[styles.zoneLine, { backgroundColor: "#58CC02" }]} />
                 </View>
@@ -292,6 +294,15 @@ export default function LeaderboardScreen() {
               {entries.map((entry, idx) => {
                 const isCurrentUser = entry.userId === user?.userId;
                 const isTopThree = entry.rank <= 3;
+                const inPromotionZone = currentPeriod !== "friends" && idx < promotionCount;
+                const inDemotionZone =
+                  currentPeriod !== "friends" &&
+                  demotionStartIndex !== -1 &&
+                  idx >= demotionStartIndex;
+                const showSafeDivider =
+                  currentPeriod !== "friends" &&
+                  idx === promotionCount &&
+                  (demotionStartIndex === -1 || idx < demotionStartIndex);
                 const showDemotionDivider =
                   currentPeriod !== "friends" &&
                   demotionStartIndex !== -1 &&
@@ -299,6 +310,16 @@ export default function LeaderboardScreen() {
 
                 return (
                   <React.Fragment key={entry.userId}>
+                    {showSafeDivider && (
+                      <View style={styles.zoneBanner}>
+                        <View style={[styles.zoneLine, { backgroundColor: colors.border }]} />
+                        <Text style={[styles.zoneText, { color: colors.textSecondary }]}>
+                          SAFE ZONE
+                        </Text>
+                        <View style={[styles.zoneLine, { backgroundColor: colors.border }]} />
+                      </View>
+                    )}
+
                     {showDemotionDivider && (
                       <View style={styles.zoneBanner}>
                         <View style={[styles.zoneLine, { backgroundColor: "#FF4B4B" }]} />
@@ -319,6 +340,14 @@ export default function LeaderboardScreen() {
                           {
                             backgroundColor: colors.card,
                             borderColor: isCurrentUser ? "#FF9900" : colors.border,
+                            borderLeftWidth: inPromotionZone || inDemotionZone ? 4 : 1,
+                            borderLeftColor: inPromotionZone
+                              ? "#58CC02"
+                              : inDemotionZone
+                              ? "#FF4B4B"
+                              : isCurrentUser
+                              ? "#FF9900"
+                              : colors.border,
                           },
                           isCurrentUser && { borderWidth: 2 },
                         ]}
@@ -365,6 +394,16 @@ export default function LeaderboardScreen() {
                   </React.Fragment>
                 );
               })}
+
+              {currentPeriod !== "friends" && entries.length > 0 && demotionStartIndex === -1 && (
+                <View style={styles.zoneBanner}>
+                  <View style={[styles.zoneLine, { backgroundColor: "#FF4B4B" }]} />
+                  <Text style={[styles.zoneText, { color: "#FF4B4B" }]}>
+                    ▼ DEMOTION ZONE
+                  </Text>
+                  <View style={[styles.zoneLine, { backgroundColor: "#FF4B4B" }]} />
+                </View>
+              )}
             </>
           )}
         </View>
