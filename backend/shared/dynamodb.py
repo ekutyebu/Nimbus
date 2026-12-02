@@ -1,7 +1,8 @@
 from __future__ import annotations
 
+import time
 import boto3
-from botocore.exceptions import ClientError
+from botocore.exceptions import ClientError, EndpointConnectionError
 from .config import settings
 
 TABLE_DEFINITIONS = [
@@ -102,7 +103,15 @@ def get_table(table_name: str):
 def ensure_tables_exist() -> list[str]:
     """Create any missing DynamoDB tables (used in local dev, CI, and startup)."""
     ddb = get_dynamodb_resource()
-    existing = {t.name for t in ddb.tables.all()}
+    existing: set[str] = set()
+    for attempt in range(15):
+        try:
+            existing = {t.name for t in ddb.tables.all()}
+            break
+        except EndpointConnectionError:
+            if attempt == 14:
+                raise
+            time.sleep(1)
     created: list[str] = []
     for table_def in TABLE_DEFINITIONS:
         name = table_def["TableName"]
