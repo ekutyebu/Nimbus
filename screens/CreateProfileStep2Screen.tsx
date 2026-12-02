@@ -38,14 +38,14 @@ const CreateProfileStep2Screen: React.FC = () => {
       notificationsEnabled,
     });
 
-    // Reset stack and navigate directly to the Dashboard
+    // Reset stack and navigate directly to the Learn tab
     navigation.reset({
       index: 0,
       routes: [
         {
           name: "MainApp",
           state: {
-            routes: [{ name: "Home" }],
+            routes: [{ name: "Learn" }],
           },
         },
       ],
@@ -84,8 +84,52 @@ const CreateProfileStep2Screen: React.FC = () => {
           ))}
         </View>
 
-        {/* Daily Goal */}
+        {/* Daily Goal (Duolingo 4-Tier Picker) */}
         <Text style={styles.sectionTitle}>Set your daily goal</Text>
+        <View style={{ gap: 8, marginBottom: 14 }}>
+          {[
+            { mins: 5, label: "Casual", sub: "5 min / day", emoji: "🌱" },
+            { mins: 10, label: "Regular", sub: "10 min / day", emoji: "🔥" },
+            { mins: 15, label: "Serious", sub: "15 min / day", emoji: "⚡" },
+            { mins: 20, label: "Intense", sub: "20 min / day", emoji: "🚀" },
+          ].map((tier) => {
+            const active = goal === tier.mins;
+            return (
+              <TouchableOpacity
+                key={tier.mins}
+                onPress={() => setGoal(tier.mins)}
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  paddingVertical: 12,
+                  paddingHorizontal: 14,
+                  borderRadius: 14,
+                  borderWidth: 2,
+                  borderBottomWidth: 4,
+                  backgroundColor: active ? "rgba(255, 153, 0, 0.16)" : "#1B263B",
+                  borderColor: active ? "#FF9900" : "#2D3B55",
+                }}
+              >
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                  <Text style={{ fontSize: 18 }}>{tier.emoji}</Text>
+                  <Text style={{ color: "#FFFFFF", fontSize: 15, fontWeight: "800" }}>
+                    {tier.label}
+                  </Text>
+                </View>
+                <Text
+                  style={{
+                    color: active ? "#FF9900" : "#AAB4BE",
+                    fontSize: 13,
+                    fontWeight: "800",
+                  }}
+                >
+                  {tier.sub}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
         <View style={styles.goalContainer}>
           <Text style={styles.goalValue}>{goal}</Text>
           <Text style={styles.goalLabel}>min / day</Text>
