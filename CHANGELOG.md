@@ -2,7 +2,15 @@
 
 All notable changes to **Nimbus** are documented in this file.
 
-## [Unreleased] - Phase 9 (`feat/localstack-adventures`)
+## [Unreleased] - Duolingo x AWS Home Redesign (`feat/duolingo-aws-home`)
+
+### Added
+- `components/NimbusMascot.tsx` & `components/__tests__/NimbusMascot.test.tsx`: Animated SVG Nimbus Cloud mascot with speech bubble.
+
+### Changed
+- `screens/DashboardScreen.tsx`: Redesigned Home for Mobile & Web with Duolingo sticky resource bar (Path selector, Streak, XP, Hearts, Bell), Hero Continue card with `NimbusMascot` & `START LESSON` 3D button, responsive 2-column Daily Quests & AWS Adventure/Mock Exam grid, and inline `LearningPathMap` preview.
+
+## [0.10.0] - Phase 9 (`feat/localstack-adventures`)
 
 ### Added
 - `docker-compose.yml` & `backend/shared/config.py`: Added `localstack` (`s3,dynamodb,iam,lambda` on port `4566`) and `NIMBUS_LOCALSTACK_ENDPOINT_URL`.
