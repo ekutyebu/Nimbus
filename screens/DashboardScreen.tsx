@@ -197,28 +197,46 @@ const DashboardScreen = ({ navigation }: any) => {
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.pageContainer}>
           {/* Duolingo x AWS Hero Card */}
-          <View style={styles.heroCard}>
+          <View
+            style={[
+              styles.heroCard,
+              {
+                backgroundColor: colors.card,
+                borderColor: theme === "dark" ? "#26354D" : "#D4DADA",
+                borderTopColor: colors.accent,
+              },
+            ]}
+          >
             <View style={styles.heroTopRow}>
               <View style={styles.awsChip}>
                 <Text style={styles.awsChipText}>
                   {nextLesson.service.toUpperCase()} • LEVEL {user.level}
                 </Text>
               </View>
-              <Text style={styles.leagueChip}>
+              <Text style={[styles.leagueChip, { color: colors.textSecondary }]}>
                 {leagueStatus.tier.emoji} {leagueStatus.tier.name}
               </Text>
             </View>
 
-            <NimbusMascot message={mascotLine} />
+            <NimbusMascot message={mascotLine} accentColor={colors.accent} />
 
-            <View style={styles.nextLessonBox}>
+            <View style={[styles.nextLessonBox, { backgroundColor: colors.background }]}>
               <View style={{ flex: 1 }}>
-                <Text style={styles.nextUpLabel}>UP NEXT • +{nextLesson.xpReward} XP</Text>
-                <Text style={styles.nextLessonTitle}>{nextLesson.title}</Text>
-                <View style={styles.pathBarTrack}>
-                  <View style={[styles.pathBarFill, { width: `${pathPct}%` }]} />
+                <Text style={[styles.nextUpLabel, { color: colors.accent }]}>
+                  UP NEXT • +{nextLesson.xpReward} XP
+                </Text>
+                <Text style={[styles.nextLessonTitle, { color: colors.text }]}>
+                  {nextLesson.title}
+                </Text>
+                <View
+                  style={[
+                    styles.pathBarTrack,
+                    { backgroundColor: theme === "dark" ? "#1B263B" : "#D4DADA" },
+                  ]}
+                >
+                  <View style={[styles.pathBarFill, { width: `${pathPct}%`, backgroundColor: colors.accent }]} />
                 </View>
-                <Text style={styles.pathBarSub}>
+                <Text style={[styles.pathBarSub, { color: colors.textSecondary }]}>
                   {completedInPath}/{pathLessons.length} lessons completed ({pathPct}%)
                 </Text>
               </View>
@@ -226,7 +244,7 @@ const DashboardScreen = ({ navigation }: any) => {
 
             <DuolingoButton
               title={isLessonCompleted(nextLesson.lessonId) ? "Practice Again" : "Start Lesson"}
-              variant="primary"
+              variant="accent"
               onPress={() =>
                 navigation.navigate("LessonPlayer", { lessonId: nextLesson.lessonId })
               }
@@ -440,13 +458,12 @@ const styles = StyleSheet.create({
   scrollContent: { padding: 16, alignItems: "center" },
   pageContainer: { width: "100%", maxWidth: 760 },
   heroCard: {
-    backgroundColor: "#1B263B",
     borderRadius: 20,
     padding: 18,
     marginBottom: 14,
-    borderWidth: 2,
+    borderWidth: 1.5,
+    borderTopWidth: 4,
     borderBottomWidth: 5,
-    borderColor: "#26354D",
   },
   heroTopRow: {
     flexDirection: "row",
@@ -455,24 +472,23 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   awsChip: {
-    backgroundColor: "rgba(255, 153, 0, 0.18)",
+    backgroundColor: "rgba(255, 153, 0, 0.16)",
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 10,
   },
   awsChipText: { color: "#FF9900", fontSize: 11, fontWeight: "900", letterSpacing: 0.6 },
-  leagueChip: { color: "#D8DEE9", fontSize: 12, fontWeight: "700" },
+  leagueChip: { fontSize: 12, fontWeight: "700" },
   nextLessonBox: {
-    backgroundColor: "#0D1B2A",
     borderRadius: 14,
     padding: 14,
     marginBottom: 14,
   },
-  nextUpLabel: { color: "#58CC02", fontSize: 11, fontWeight: "900", letterSpacing: 0.6 },
-  nextLessonTitle: { color: "#FFFFFF", fontSize: 18, fontWeight: "800", marginTop: 4, marginBottom: 10 },
-  pathBarTrack: { height: 8, backgroundColor: "#1B263B", borderRadius: 6, overflow: "hidden" },
-  pathBarFill: { height: 8, backgroundColor: "#58CC02", borderRadius: 6 },
-  pathBarSub: { color: "#AAB4BE", fontSize: 11, fontWeight: "600", marginTop: 6 },
+  nextUpLabel: { fontSize: 11, fontWeight: "900", letterSpacing: 0.6 },
+  nextLessonTitle: { fontSize: 18, fontWeight: "800", marginTop: 4, marginBottom: 10 },
+  pathBarTrack: { height: 8, borderRadius: 6, overflow: "hidden" },
+  pathBarFill: { height: 8, borderRadius: 6 },
+  pathBarSub: { fontSize: 11, fontWeight: "600", marginTop: 6 },
   mistakesBanner: {
     backgroundColor: "rgba(255, 75, 75, 0.14)",
     borderColor: "#FF4B4B",

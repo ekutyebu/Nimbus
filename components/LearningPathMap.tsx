@@ -22,10 +22,10 @@ const SNAKE_OFFSETS = [0, -44, -68, -44, 0, 44, 68, 44];
 const UNIT_SIZE = 5;
 
 const UNIT_COLORS = [
-  { bg: "#58CC02", lip: "#46A302" },
-  { bg: "#1CB0F6", lip: "#1899D6" },
-  { bg: "#CE82FF", lip: "#A560E8" },
   { bg: "#FF9900", lip: "#CC7A00" },
+  { bg: "#0073BB", lip: "#005276" },
+  { bg: "#232F3E", lip: "#141B24" },
+  { bg: "#58CC02", lip: "#46A302" },
 ];
 
 const PulsingRing: React.FC<{ color: string }> = ({ color }) => {
