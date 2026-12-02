@@ -1,5 +1,5 @@
-import React, { useEffect } from "react";
-import { View, Text, TouchableOpacity, StyleSheet, Linking } from "react-native";
+import React, { useEffect, useState } from "react";
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import Animated, {
   useSharedValue,
@@ -12,6 +12,7 @@ import * as Haptics from "expo-haptics";
 import { Lesson } from "../types/lesson";
 import { useTheme } from "../contexts/ThemeContext";
 import NimbusMascot from "./NimbusMascot";
+import UnitGuidebookModal from "./UnitGuidebookModal";
 
 interface LearningPathMapProps {
   lessons: Lesson[];
@@ -76,6 +77,8 @@ const LearningPathMap: React.FC<LearningPathMapProps> = ({
 }) => {
   const { theme, colors } = useTheme();
   const isDark = theme === "dark";
+  const [selectedUnitFilter, setSelectedUnitFilter] = useState<number | null>(null);
+  const [guidebookUnitIndex, setGuidebookUnitIndex] = useState<number | null>(null);
 
   const units: { unitIndex: number; service: string; lessons: Lesson[]; docsUrl?: string }[] = [];
   for (let i = 0; i < lessons.length; i += UNIT_SIZE) {
@@ -87,6 +90,16 @@ const LearningPathMap: React.FC<LearningPathMapProps> = ({
       docsUrl: slice.find((l) => l.sourceUrl)?.sourceUrl,
     });
   }
+
+  const visibleUnits =
+    selectedUnitFilter === null
+      ? units
+      : units.filter((u) => u.unitIndex === selectedUnitFilter);
+
+  const activeGuidebookUnit =
+    guidebookUnitIndex !== null
+      ? units.find((u) => u.unitIndex === guidebookUnitIndex)
+      : undefined;
 
   const firstUncompletedIndex = lessons.findIndex(
     (l) => !isLessonCompleted(l.lessonId)
@@ -100,7 +113,60 @@ const LearningPathMap: React.FC<LearningPathMapProps> = ({
 
   return (
     <View style={styles.container}>
-      {units.map((unit) => {
+      {units.length > 1 && (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.unitTabsRow}
+        >
+          <TouchableOpacity
+            onPress={() => setSelectedUnitFilter(null)}
+            style={[
+              styles.unitTabPill,
+              {
+                backgroundColor: selectedUnitFilter === null ? "#FF9900" : colors.card,
+                borderColor: selectedUnitFilter === null ? "#CC7A00" : colors.border,
+              },
+            ]}
+          >
+            <Text
+              style={[
+                styles.unitTabText,
+                { color: selectedUnitFilter === null ? "#111A24" : colors.textSecondary },
+              ]}
+            >
+              All Units ({units.length})
+            </Text>
+          </TouchableOpacity>
+          {units.map((u) => {
+            const active = selectedUnitFilter === u.unitIndex;
+            return (
+              <TouchableOpacity
+                key={`tab-${u.unitIndex}`}
+                onPress={() => setSelectedUnitFilter(u.unitIndex)}
+                style={[
+                  styles.unitTabPill,
+                  {
+                    backgroundColor: active ? "#FF9900" : colors.card,
+                    borderColor: active ? "#CC7A00" : colors.border,
+                  },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.unitTabText,
+                    { color: active ? "#111A24" : colors.textSecondary },
+                  ]}
+                >
+                  Unit {u.unitIndex}: {u.service}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+      )}
+
+      {visibleUnits.map((unit) => {
         const unitPalette = UNIT_COLORS[(unit.unitIndex - 1) % UNIT_COLORS.length];
 
         return (
@@ -124,13 +190,7 @@ const LearningPathMap: React.FC<LearningPathMapProps> = ({
                 </Text>
               </View>
               <TouchableOpacity
-                onPress={() => {
-                  if (unit.docsUrl) {
-                    Linking.openURL(unit.docsUrl).catch(() => {});
-                  } else if (unit.lessons[0]) {
-                    onSelectLesson(unit.lessons[0]);
-                  }
-                }}
+                onPress={() => setGuidebookUnitIndex(unit.unitIndex)}
                 style={styles.guidebookBtn}
                 accessibilityLabel="Open Unit Guidebook"
               >
@@ -269,6 +329,21 @@ const LearningPathMap: React.FC<LearningPathMapProps> = ({
           </View>
         );
       })}
+
+      {activeGuidebookUnit && (
+        <UnitGuidebookModal
+          visible={guidebookUnitIndex !== null}
+          onClose={() => setGuidebookUnitIndex(null)}
+          unitIndex={activeGuidebookUnit.unitIndex}
+          service={activeGuidebookUnit.service}
+          lessons={activeGuidebookUnit.lessons}
+          docsUrl={activeGuidebookUnit.docsUrl}
+          accentColor={
+            UNIT_COLORS[(activeGuidebookUnit.unitIndex - 1) % UNIT_COLORS.length].bg
+          }
+          onStartLesson={onSelectLesson}
+        />
+      )}
     </View>
   );
 };
@@ -278,6 +353,21 @@ export default LearningPathMap;
 const styles = StyleSheet.create({
   container: {
     paddingBottom: 40,
+  },
+  unitTabsRow: {
+    gap: 8,
+    paddingBottom: 14,
+  },
+  unitTabPill: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderBottomWidth: 3,
+  },
+  unitTabText: {
+    fontSize: 12,
+    fontWeight: "800",
   },
   unitSection: {
     marginBottom: 28,
