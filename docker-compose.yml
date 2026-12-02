@@ -7,6 +7,7 @@ services:
 
   localstack:
     image: localstack/localstack:latest
+    profiles: ["sandbox"]
     environment:
       SERVICES: s3,dynamodb,iam,lambda
       DEFAULT_REGION: us-east-1
@@ -14,6 +15,7 @@ services:
       - "4566:4566"
 
   dynamodb-init:
+    image: nimbus-backend:latest
     build: ./backend
     depends_on:
       - dynamodb-local
@@ -25,7 +27,7 @@ services:
     command: python -c "from shared.dynamodb import ensure_tables_exist; print('Tables:', ensure_tables_exist())"
 
   auth-service:
-    build: ./backend
+    image: nimbus-backend:latest
     depends_on:
       - dynamodb-init
     environment:
@@ -35,7 +37,7 @@ services:
       - "8001:8001"
 
   user-service:
-    build: ./backend
+    image: nimbus-backend:latest
     depends_on:
       - dynamodb-init
     environment:
@@ -45,7 +47,7 @@ services:
       - "8002:8002"
 
   content-service:
-    build: ./backend
+    image: nimbus-backend:latest
     depends_on:
       - dynamodb-init
     environment:
@@ -55,10 +57,9 @@ services:
       - "8003:8003"
 
   gamification-service:
-    build: ./backend
+    image: nimbus-backend:latest
     depends_on:
       - dynamodb-init
-      - localstack
     environment:
       NIMBUS_DYNAMODB_ENDPOINT_URL: http://dynamodb-local:8000
       NIMBUS_LOCALSTACK_ENDPOINT_URL: http://localstack:4566
@@ -67,7 +68,7 @@ services:
       - "8004:8004"
 
   notification-service:
-    build: ./backend
+    image: nimbus-backend:latest
     depends_on:
       - dynamodb-init
     environment:
@@ -77,7 +78,7 @@ services:
       - "8005:8005"
 
   api-gateway:
-    build: ./backend
+    image: nimbus-backend:latest
     depends_on:
       - auth-service
       - user-service
