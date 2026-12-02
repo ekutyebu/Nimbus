@@ -2,6 +2,14 @@
 
 All notable changes to **Nimbus** are documented in this file.
 
+## [Unreleased] - Duolingo Web Sidebar (`feat/duolingo-web-sidebar-and-rail`)
+
+### Added
+- `components/WebSidebar.tsx`: Added Duolingo-style left vertical sidebar for desktop/wide web (`>= 900px`, compact icon rail at `900-1159px`, full labeled sidebar at `>= 1160px`) with Duolingo icon colors, AWS Orange active highlight, and Light/Dark mode toggle.
+
+### Changed
+- `navigation/MainApp.tsx`: Switched to responsive left sidebar on wide screens (`>= 900px`) while keeping the 7-tab Duolingo bottom bar on mobile (`< 900px`).
+
 ## [Unreleased] - Duolingo Bottom Tabs: Feed & Subscription (`feat/duolingo-bottom-tabs-feed-sub`)
 
 ### Added
