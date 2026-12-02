@@ -2,7 +2,12 @@
 
 All notable changes to **Nimbus** are documented in this file.
 
-## [Unreleased] - Duolingo x AWS Home Redesign (`feat/duolingo-aws-home`)
+## [Unreleased] - Practice Tab Hub (`feat/tab-practice-hub`)
+
+### Changed
+- `screens/LessonsListScreen.tsx`: Upgraded Practice tab with `TopResourceBar`, quick-launch Practice Hub cards (Review Mistakes, Timed AWS Mock Exam, LocalStack Sandbox Lab), List/Path view toggle, and responsive Web/Mobile layout.
+
+## [0.11.0] - Duolingo x AWS Home Redesign (`feat/duolingo-aws-home`)
 
 ### Added
 - `components/NimbusMascot.tsx` & `components/__tests__/NimbusMascot.test.tsx`: Animated SVG Nimbus Cloud mascot with speech bubble.
