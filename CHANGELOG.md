@@ -5,7 +5,7 @@ All notable changes to **Nimbus** are documented in this file.
 ## [Unreleased] - Duolingo Lesson & Unit Styling (`feat/duolingo-lesson-and-unit-style`)
 
 ### Changed
-- `components/LearningPathMap.tsx`: Added labeled `GUIDEBOOK` pill button on Unit Banners and `UNIT X` horizontal dividers between units.
+- `components/LearningPathMap.tsx`: Added labeled `GUIDEBOOK` pill button on Unit Banners, `UNIT X` horizontal dividers between units, mini-step progress dots under each node, and Duolingo's tap-to-open Start/Practice XP popover bubble (`START +XX XP`) before launching a lesson.
 - `screens/LessonPlayerScreen.tsx`: Added Light/Dark AWS theme support, `NimbusMascot` speech-bubble question prompt, numbered 3D Duolingo answer tiles (`1..4`), `X IN A ROW!` combo streak pill, and centered `maxWidth: 700` desktop layout.
 
 ## [Unreleased] - Real Mobile + Web Duolingo Audio (`fix/real-duolingo-audio-and-celebration`)

@@ -79,6 +79,7 @@ const LearningPathMap: React.FC<LearningPathMapProps> = ({
   const isDark = theme === "dark";
   const [selectedUnitFilter, setSelectedUnitFilter] = useState<number | null>(null);
   const [guidebookUnitIndex, setGuidebookUnitIndex] = useState<number | null>(null);
+  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
 
   const units: { unitIndex: number; service: string; lessons: Lesson[]; docsUrl?: string }[] = [];
   for (let i = 0; i < lessons.length; i += UNIT_SIZE) {
@@ -220,7 +221,7 @@ const LearningPathMap: React.FC<LearningPathMapProps> = ({
 
             {/* Winding Nodes */}
             <View style={styles.nodesColumn}>
-              {unit.lessons.map((lesson) => {
+              {unit.lessons.map((lesson, lessonIdxInUnit) => {
                 const idx = globalNodeIndex++;
                 const offset = SNAKE_OFFSETS[idx % SNAKE_OFFSETS.length];
                 const completed = isLessonCompleted(lesson.lessonId);
@@ -230,6 +231,11 @@ const LearningPathMap: React.FC<LearningPathMapProps> = ({
                   !isCurrent &&
                   firstUncompletedIndex >= 0 &&
                   idx > firstUncompletedIndex;
+                const isPopoverOpen = selectedNodeId === lesson.lessonId;
+                const miniPartsCount = Math.min(5, Math.max(2, lesson.content?.length || 3));
+                const xpLabel = completed
+                  ? `PRACTICE +${Math.max(10, Math.round(lesson.xpReward / 2))} XP`
+                  : `START +${lesson.xpReward} XP`;
 
                 const nodeBg = completed
                   ? "#FFC800"
@@ -251,10 +257,10 @@ const LearningPathMap: React.FC<LearningPathMapProps> = ({
                     key={lesson.lessonId}
                     style={[
                       styles.nodeWrapper,
-                      { transform: [{ translateX: offset }] },
+                      { transform: [{ translateX: offset }], zIndex: isPopoverOpen ? 30 : 1 },
                     ]}
                   >
-                    {isCurrent && (
+                    {isCurrent && !isPopoverOpen && (
                       <View style={styles.startPill}>
                         <Text style={[styles.startPillText, { color: unitPalette.bg }]}>
                           START
@@ -271,7 +277,9 @@ const LearningPathMap: React.FC<LearningPathMapProps> = ({
                           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(
                             () => {}
                           );
-                          onSelectLesson(lesson);
+                          setSelectedNodeId((prev) =>
+                            prev === lesson.lessonId ? null : lesson.lessonId
+                          );
                         }}
                         style={[
                           styles.nodeCircle,
@@ -303,6 +311,30 @@ const LearningPathMap: React.FC<LearningPathMapProps> = ({
                       </TouchableOpacity>
                     </View>
 
+                    {/* Mini sub-lesson dots inside each circle's track */}
+                    <View style={styles.miniDotsRow}>
+                      {Array.from({ length: miniPartsCount }).map((_, dotIdx) => {
+                        const dotFilled = completed || (isCurrent && dotIdx === 0);
+                        return (
+                          <View
+                            key={dotIdx}
+                            style={[
+                              styles.miniDot,
+                              {
+                                backgroundColor: dotFilled
+                                  ? completed
+                                    ? "#FFC800"
+                                    : unitPalette.bg
+                                  : isDark
+                                  ? "#334155"
+                                  : "#CBD5E1",
+                              },
+                            ]}
+                          />
+                        );
+                      })}
+                    </View>
+
                     <Text
                       numberOfLines={2}
                       style={[
@@ -312,6 +344,82 @@ const LearningPathMap: React.FC<LearningPathMapProps> = ({
                     >
                       {lesson.title}
                     </Text>
+
+                    {/* Duolingo Floating Start/XP Popover Tab */}
+                    {isPopoverOpen && (
+                      <View
+                        style={[
+                          styles.popoverCard,
+                          {
+                            backgroundColor: isLocked
+                              ? colors.card
+                              : unitPalette.bg,
+                            borderColor: isLocked
+                              ? colors.border
+                              : unitPalette.lip,
+                            transform: [{ translateX: -offset * 0.65 }],
+                          },
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.popoverTitle,
+                            { color: isLocked ? colors.text : "#FFFFFF" },
+                          ]}
+                        >
+                          {lesson.title}
+                        </Text>
+                        <Text
+                          style={[
+                            styles.popoverMeta,
+                            {
+                              color: isLocked
+                                ? colors.textSecondary
+                                : "rgba(255,255,255,0.88)",
+                            },
+                          ]}
+                        >
+                          Lesson {lessonIdxInUnit + 1} of {unit.lessons.length} •{" "}
+                          {miniPartsCount} mini-steps
+                        </Text>
+
+                        {isLocked ? (
+                          <View
+                            style={[
+                              styles.popoverBtn,
+                              { backgroundColor: colors.background },
+                            ]}
+                          >
+                            <Text
+                              style={[
+                                styles.popoverBtnText,
+                                { color: colors.textSecondary },
+                              ]}
+                            >
+                              LOCKED
+                            </Text>
+                          </View>
+                        ) : (
+                          <TouchableOpacity
+                            testID={`popover-start-${lesson.lessonId}`}
+                            onPress={() => {
+                              setSelectedNodeId(null);
+                              onSelectLesson(lesson);
+                            }}
+                            style={styles.popoverBtn}
+                          >
+                            <Text
+                              style={[
+                                styles.popoverBtnText,
+                                { color: unitPalette.bg },
+                              ]}
+                            >
+                              {xpLabel}
+                            </Text>
+                          </TouchableOpacity>
+                        )}
+                      </View>
+                    )}
                   </View>
                 );
               })}
@@ -501,7 +609,55 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: "700",
     textAlign: "center",
-    marginTop: 8,
+    marginTop: 6,
+  },
+  miniDotsRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 5,
+    marginTop: 6,
+  },
+  miniDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+  },
+  popoverCard: {
+    width: 230,
+    borderRadius: 16,
+    borderWidth: 2,
+    borderBottomWidth: 5,
+    padding: 14,
+    marginTop: 10,
+    shadowColor: "#000",
+    shadowOpacity: 0.25,
+    shadowOffset: { width: 0, height: 6 },
+    shadowRadius: 10,
+    elevation: 8,
+  },
+  popoverTitle: {
+    fontSize: 15,
+    fontWeight: "900",
+    marginBottom: 3,
+  },
+  popoverMeta: {
+    fontSize: 12,
+    fontWeight: "700",
+    marginBottom: 12,
+  },
+  popoverBtn: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 12,
+    borderBottomWidth: 3,
+    borderBottomColor: "rgba(0,0,0,0.18)",
+    paddingVertical: 10,
+    alignItems: "center",
+  },
+  popoverBtnText: {
+    fontSize: 13,
+    fontWeight: "900",
+    letterSpacing: 0.5,
   },
   chestWrapper: {
     alignItems: "center",
