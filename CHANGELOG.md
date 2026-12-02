@@ -2,6 +2,14 @@
 
 All notable changes to **Nimbus** are documented in this file.
 
+## [Unreleased] - Duolingo Lesson Complete & Streak Extended Celebration (`feat/duolingo-celebration-and-streak-screen`)
+
+### Added
+- `components/LessonCompleteOverlay.tsx`: Added 2-stage Duolingo post-lesson celebration modal featuring `NimbusMascot`, Total XP / Accuracy % / Max Combo breakdown cards, and a Streak Extended flame screen with 7-day checkmarks.
+
+### Changed
+- `screens/LessonPlayerScreen.tsx`: Tracked `maxCombo` and `finalAccuracy` and replaced the basic completion modal with `LessonCompleteOverlay`.
+
 ## [Unreleased] - Duolingo Unit Guidebook & Section Switcher (`feat/duolingo-path-popovers-and-guidebook`)
 
 ### Added
