@@ -2,6 +2,11 @@
 
 All notable changes to **Nimbus** are documented in this file.
 
+## [Unreleased] - Profile Tab Duolingo Upgrade (`feat/tab-profile-duolingo`)
+
+### Changed
+- `screens/ProfileScreen.tsx`: Upgraded Profile tab with `TopResourceBar`, Duolingo-style avatar hero banner & AWS Role/Cert showcase pill, 7-day Weekly Streak Calendar, Suggested AWS Study Partners strip, and responsive Web/Mobile Light & Dark AWS styling while preserving all avatar editing and stats behavior.
+
 ## [Unreleased] - Leagues Tab Duolingo Upgrade (`feat/tab-leagues-duolingo`)
 
 ### Changed

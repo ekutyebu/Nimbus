@@ -13,6 +13,21 @@ import React from "react";
 import { render, fireEvent, waitFor } from "@testing-library/react-native";
 import * as fc from "fast-check";
 
+jest.mock("react-native-reanimated", () => {
+  const { View } = require("react-native");
+  return {
+    __esModule: true,
+    default: { View },
+    View,
+    useSharedValue: (v: any) => ({ value: v }),
+    useAnimatedStyle: () => ({}),
+    withSpring: (v: any) => v,
+    withTiming: (v: any) => v,
+    withSequence: (v: any) => v,
+    withRepeat: (v: any) => v,
+  };
+});
+
 // --- Mocks (same pattern as bugcondition test) ---
 
 const mockClearUser = jest.fn().mockResolvedValue(undefined);
