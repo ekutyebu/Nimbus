@@ -1,16 +1,17 @@
 import { Platform } from "react-native";
 import * as Haptics from "expo-haptics";
-import { Audio } from "expo-av";
 
 export type SoundKind = "correct" | "wrong" | "complete";
 
-const SOUND_ASSETS: Record<SoundKind, any> = {
+const SOUND_ASSETS: Record<SoundKind, number> = {
   correct: require("../assets/sounds/correct.wav"),
   wrong: require("../assets/sounds/wrong.wav"),
   complete: require("../assets/sounds/complete.wav"),
 };
 
 let sharedWebCtx: any = null;
+let nativePlayers: Partial<Record<SoundKind, any>> = {};
+let audioModeConfigured = false;
 
 function getWebAudioContext(): any {
   const g = globalThis as any;
@@ -53,25 +54,29 @@ function playWebTone(
 
 async function playNativeSound(kind: SoundKind, comboCount: number): Promise<void> {
   try {
-    await Audio.setAudioModeAsync({
-      playsInSilentModeIOS: true,
-      staysActiveInBackground: false,
-    });
+    const expoAudio = require("expo-audio");
+    if (!audioModeConfigured && typeof expoAudio.setAudioModeAsync === "function") {
+      audioModeConfigured = true;
+      await expoAudio.setAudioModeAsync({ playsInSilentMode: true });
+    }
+
+    let player = nativePlayers[kind];
+    if (!player && typeof expoAudio.createAudioPlayer === "function") {
+      player = expoAudio.createAudioPlayer(SOUND_ASSETS[kind]);
+      nativePlayers[kind] = player;
+    }
+    if (!player) return;
+
     const step = Math.max(0, Math.min(comboCount - 1, 6));
-    const rate = kind === "correct" ? Math.pow(1.04, step) : 1.0;
-
-    const { sound } = await Audio.Sound.createAsync(SOUND_ASSETS[kind], {
-      shouldPlay: true,
-      volume: 1.0,
-      rate,
-      shouldCorrectPitch: false,
-    });
-
-    sound.setOnPlaybackStatusUpdate((status) => {
-      if (status.isLoaded && status.didJustFinish) {
-        sound.unloadAsync().catch(() => {});
-      }
-    });
+    if (kind === "correct" && typeof player.setPlaybackRate === "function") {
+      player.setPlaybackRate(Math.pow(1.04, step));
+    }
+    if (typeof player.seekTo === "function") {
+      await player.seekTo(0);
+    }
+    if (typeof player.play === "function") {
+      player.play();
+    }
   } catch {
     // ignore native audio errors in test/headless environments
   }

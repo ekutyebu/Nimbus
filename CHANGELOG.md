@@ -8,8 +8,8 @@ All notable changes to **Nimbus** are documented in this file.
 - `assets/sounds/correct.wav`, `wrong.wav`, `complete.wav`: Added Duolingo-style multi-note chimes for correct answers, wrong answers, and lesson completion.
 
 ### Changed
-- `package.json`: Added `expo-av` for native iOS/Android audio playback.
-- `utils/soundUtils.ts`: Upgraded `playFeedbackSound` to play native WAV assets via `expo-av` on mobile (with rising combo pitch) and a resumed singleton `AudioContext` multi-note chime on web.
+- `package.json` & `app.json`: Replaced deprecated `expo-av` with Expo SDK 58 `expo-audio` for native iOS/Android audio playback.
+- `utils/soundUtils.ts`: Upgraded `playFeedbackSound` to play native WAV assets via `expo-audio` on mobile (with rising combo pitch) and a resumed singleton `AudioContext` multi-note chime on web.
 
 ## [Unreleased] - Duolingo Combo Audio & Daily Goal Picker (`feat/duolingo-sounds-and-onboarding-polish`)
 
