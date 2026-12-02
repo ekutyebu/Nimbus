@@ -12,10 +12,9 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
-import FontAwesome5 from "react-native-vector-icons/FontAwesome5";
 import DailyQuestsCard from "../components/DailyQuestsCard";
-import HeartsDisplay from "../components/HeartsDisplay";
 import LearningPathMap from "../components/LearningPathMap";
+import TopResourceBar from "../components/TopResourceBar";
 import { useUser } from "../contexts/UserContext";
 import type { Badge } from "../contexts/UserContext";
 import { useLesson } from "../contexts/LessonContext";
@@ -131,45 +130,23 @@ const DashboardScreen = ({ navigation }: any) => {
   const leagueStatus = getLeagueForXP(user.xp);
 
   const ResourceStrip = () => (
-    <View style={styles.resourceRow}>
-      <TouchableOpacity
-        onPress={() => navigation.navigate("ChangeLearningPath")}
-        style={[styles.pathPill, { backgroundColor: colors.card, borderColor: colors.border }]}
-      >
-        <Text style={styles.pathEmoji}>{roleObj?.icon || "☁️"}</Text>
-        <Text style={[styles.pathLabel, { color: colors.text }]} numberOfLines={1}>
-          {activePathLabel}
-        </Text>
-        <Ionicons name="chevron-down" size={14} color={colors.textSecondary} />
-      </TouchableOpacity>
-
-      <View style={styles.statsGroup}>
-        <View style={styles.resourceItem}>
-          <FontAwesome5 name="fire" size={16} color="#FF9900" />
-          <Text style={[styles.resourceVal, { color: "#FF9900" }]}>{user.streakDays}</Text>
-        </View>
-        <View style={styles.resourceItem}>
-          <Ionicons name="flash" size={18} color="#FFC800" />
-          <Text style={[styles.resourceVal, { color: "#FFC800" }]}>{user.xp}</Text>
-        </View>
-        <HeartsDisplay hearts={user.hearts ?? 5} />
-        <TouchableOpacity onPress={() => setNotificationModalVisible(true)} style={styles.bellBtn}>
-          <Ionicons name="notifications-outline" size={22} color={colors.text} />
-          {unreadCount > 0 && (
-            <View style={styles.unreadBadge}>
-              <Text style={styles.unreadBadgeText}>{unreadCount}</Text>
-            </View>
-          )}
-        </TouchableOpacity>
-      </View>
-    </View>
+    <TopResourceBar
+      pathEmoji={roleObj?.icon || "☁️"}
+      pathLabel={activePathLabel}
+      streakDays={user.streakDays}
+      xp={user.xp}
+      hearts={user.hearts ?? 5}
+      unreadCount={unreadCount}
+      onPressPath={() => navigation.navigate("ChangeLearningPath")}
+      onPressNotifications={() => setNotificationModalVisible(true)}
+    />
   );
 
   const RightSidebar = () => (
     <View style={styles.sidebar}>
       {/* Weekly League Card (Duolingo style) */}
       <TouchableOpacity
-        onPress={() => navigation.navigate("Leaderboard")}
+        onPress={() => navigation.navigate("Leagues")}
         style={[styles.sideCard, { backgroundColor: colors.card, borderColor: colors.border }]}
       >
         <View style={styles.sideCardHeader}>
