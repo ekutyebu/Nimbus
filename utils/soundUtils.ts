@@ -1,24 +1,46 @@
+import { Platform } from "react-native";
 import * as Haptics from "expo-haptics";
+import { Audio } from "expo-av";
 
 export type SoundKind = "correct" | "wrong" | "complete";
+
+const SOUND_ASSETS: Record<SoundKind, any> = {
+  correct: require("../assets/sounds/correct.wav"),
+  wrong: require("../assets/sounds/wrong.wav"),
+  complete: require("../assets/sounds/complete.wav"),
+};
+
+let sharedWebCtx: any = null;
+
+function getWebAudioContext(): any {
+  const g = globalThis as any;
+  const AudioCtx = g.AudioContext || g.webkitAudioContext;
+  if (!AudioCtx) return null;
+  if (!sharedWebCtx) {
+    sharedWebCtx = new AudioCtx();
+  }
+  if (sharedWebCtx.state === "suspended" && typeof sharedWebCtx.resume === "function") {
+    sharedWebCtx.resume().catch(() => {});
+  }
+  return sharedWebCtx;
+}
 
 function playWebTone(
   freq: number,
   durationSec: number,
-  type: "sine" | "triangle" | "square" | "sawtooth" = "sine",
-  delaySec = 0
+  type: "sine" | "triangle" = "sine",
+  delaySec = 0,
+  volume = 0.22
 ) {
   try {
-    const g = globalThis as any;
-    const AudioCtx = g.AudioContext || g.webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
+    const ctx = getWebAudioContext();
+    if (!ctx) return;
     const startAt = ctx.currentTime + delaySec;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = type;
     osc.frequency.setValueAtTime(freq, startAt);
-    gain.gain.setValueAtTime(0.08, startAt);
+    gain.gain.setValueAtTime(volume, startAt);
     gain.gain.exponentialRampToValueAtTime(0.001, startAt + durationSec);
     osc.connect(gain);
     gain.connect(ctx.destination);
@@ -29,6 +51,32 @@ function playWebTone(
   }
 }
 
+async function playNativeSound(kind: SoundKind, comboCount: number): Promise<void> {
+  try {
+    await Audio.setAudioModeAsync({
+      playsInSilentModeIOS: true,
+      staysActiveInBackground: false,
+    });
+    const step = Math.max(0, Math.min(comboCount - 1, 6));
+    const rate = kind === "correct" ? Math.pow(1.04, step) : 1.0;
+
+    const { sound } = await Audio.Sound.createAsync(SOUND_ASSETS[kind], {
+      shouldPlay: true,
+      volume: 1.0,
+      rate,
+      shouldCorrectPitch: false,
+    });
+
+    sound.setOnPlaybackStatusUpdate((status) => {
+      if (status.isLoaded && status.didJustFinish) {
+        sound.unloadAsync().catch(() => {});
+      }
+    });
+  } catch {
+    // ignore native audio errors in test/headless environments
+  }
+}
+
 export function playFeedbackSound(
   kind: SoundKind,
   enabled = true,
@@ -36,18 +84,29 @@ export function playFeedbackSound(
 ): void {
   if (!enabled) return;
 
-  if (kind === "correct") {
-    const step = Math.max(0, Math.min(comboCount - 1, 6));
-    const freq = Math.round(660 * Math.pow(1.06, step));
-    playWebTone(freq, 0.15, "sine");
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-  } else if (kind === "wrong") {
-    playWebTone(220, 0.2, "triangle");
+  const step = Math.max(0, Math.min(comboCount - 1, 6));
+  const multiplier = Math.pow(1.06, step);
+
+  if (Platform.OS === "web") {
+    if (kind === "correct") {
+      playWebTone(987.77 * multiplier, 0.09, "sine", 0, 0.2);
+      playWebTone(1318.51 * multiplier, 0.22, "sine", 0.08, 0.24);
+    } else if (kind === "wrong") {
+      playWebTone(293.66, 0.13, "triangle", 0, 0.22);
+      playWebTone(220.0, 0.24, "triangle", 0.11, 0.22);
+    } else if (kind === "complete") {
+      playWebTone(523.25, 0.12, "sine", 0, 0.2);
+      playWebTone(659.25, 0.12, "sine", 0.1, 0.2);
+      playWebTone(783.99, 0.12, "sine", 0.2, 0.22);
+      playWebTone(1046.5, 0.32, "sine", 0.3, 0.25);
+    }
+  } else {
+    playNativeSound(kind, comboCount).catch(() => {});
+  }
+
+  if (kind === "wrong") {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
-  } else if (kind === "complete") {
-    playWebTone(523.25, 0.14, "sine", 0);
-    playWebTone(659.25, 0.14, "sine", 0.1);
-    playWebTone(783.99, 0.24, "sine", 0.2);
+  } else {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
   }
 }

@@ -2,6 +2,15 @@
 
 All notable changes to **Nimbus** are documented in this file.
 
+## [Unreleased] - Real Mobile + Web Duolingo Audio (`fix/real-duolingo-audio-and-celebration`)
+
+### Added
+- `assets/sounds/correct.wav`, `wrong.wav`, `complete.wav`: Added Duolingo-style multi-note chimes for correct answers, wrong answers, and lesson completion.
+
+### Changed
+- `package.json`: Added `expo-av` for native iOS/Android audio playback.
+- `utils/soundUtils.ts`: Upgraded `playFeedbackSound` to play native WAV assets via `expo-av` on mobile (with rising combo pitch) and a resumed singleton `AudioContext` multi-note chime on web.
+
 ## [Unreleased] - Duolingo Combo Audio & Daily Goal Picker (`feat/duolingo-sounds-and-onboarding-polish`)
 
 ### Changed
