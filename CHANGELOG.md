@@ -2,6 +2,11 @@
 
 All notable changes to **Nimbus** are documented in this file.
 
+## [Unreleased] - Quests & AWS Shop Tab (`feat/tab-quests-and-shop`)
+
+### Changed
+- `screens/QuestsScreen.tsx`: Upgraded Quests tab with `TopResourceBar`, `Quests` / `AWS Shop` sub-tab switcher, Monthly AWS Cloud Builder Challenge banner, interactive Daily Quest reward chests (persisted daily), and a live Booster Shop (Streak Freeze, Double XP Booster, Heart Refill) backed by `UserContext`.
+
 ## [Unreleased] - Practice Tab Hub (`feat/tab-practice-hub`)
 
 ### Changed
