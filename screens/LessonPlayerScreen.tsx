@@ -164,9 +164,6 @@ const LessonPlayerScreen: React.FC = () => {
         Math.round((correctAnswers / interactiveCount) * 100)
       );
       const earnedXP = await completeLesson(lessonId, score);
-      if (user) {
-        await updateUser({ dailyXP: (user.dailyXP ?? 0) + earnedXP, hearts });
-      }
       setXpEarned(earnedXP);
       playFeedbackSound("complete", user?.soundEnabled ?? true);
       setShowCompletionModal(true);
