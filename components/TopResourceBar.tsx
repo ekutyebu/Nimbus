@@ -1,0 +1,112 @@
+import React from "react";
+import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import FontAwesome5 from "react-native-vector-icons/FontAwesome5";
+import { useTheme } from "../contexts/ThemeContext";
+import HeartsDisplay from "./HeartsDisplay";
+
+interface TopResourceBarProps {
+  pathEmoji: string;
+  pathLabel: string;
+  streakDays: number;
+  xp: number;
+  hearts: number;
+  unreadCount?: number;
+  onPressPath: () => void;
+  onPressNotifications?: () => void;
+}
+
+const TopResourceBar: React.FC<TopResourceBarProps> = ({
+  pathEmoji,
+  pathLabel,
+  streakDays,
+  xp,
+  hearts,
+  unreadCount = 0,
+  onPressPath,
+  onPressNotifications,
+}) => {
+  const { colors } = useTheme();
+
+  return (
+    <View style={styles.resourceRow}>
+      <TouchableOpacity
+        onPress={onPressPath}
+        style={[
+          styles.pathPill,
+          { backgroundColor: colors.card, borderColor: colors.border },
+        ]}
+      >
+        <Text style={styles.pathEmoji}>{pathEmoji}</Text>
+        <Text style={[styles.pathLabel, { color: colors.text }]} numberOfLines={1}>
+          {pathLabel}
+        </Text>
+        <Ionicons name="chevron-down" size={14} color={colors.textSecondary} />
+      </TouchableOpacity>
+
+      <View style={styles.statsGroup}>
+        <View style={styles.resourceItem}>
+          <FontAwesome5 name="fire" size={16} color="#FF9900" />
+          <Text style={[styles.resourceVal, { color: "#FF9900" }]}>
+            {streakDays}
+          </Text>
+        </View>
+        <View style={styles.resourceItem}>
+          <Ionicons name="flash" size={18} color="#FFC800" />
+          <Text style={[styles.resourceVal, { color: "#FFC800" }]}>{xp}</Text>
+        </View>
+        <HeartsDisplay hearts={hearts} />
+        {onPressNotifications ? (
+          <TouchableOpacity onPress={onPressNotifications} style={styles.bellBtn}>
+            <Ionicons name="notifications-outline" size={22} color={colors.text} />
+            {unreadCount > 0 && (
+              <View style={styles.unreadBadge}>
+                <Text style={styles.unreadBadgeText}>{unreadCount}</Text>
+              </View>
+            )}
+          </TouchableOpacity>
+        ) : null}
+      </View>
+    </View>
+  );
+};
+
+export default TopResourceBar;
+
+const styles = StyleSheet.create({
+  resourceRow: {
+    width: "100%",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+  },
+  pathPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 12,
+    borderWidth: 1,
+    maxWidth: 155,
+  },
+  pathEmoji: { fontSize: 15 },
+  pathLabel: { fontSize: 12, fontWeight: "800", flexShrink: 1 },
+  statsGroup: { flexDirection: "row", alignItems: "center", gap: 10 },
+  resourceItem: { flexDirection: "row", alignItems: "center", gap: 4 },
+  resourceVal: { fontSize: 14, fontWeight: "800" },
+  bellBtn: { position: "relative", padding: 2 },
+  unreadBadge: {
+    position: "absolute",
+    top: -4,
+    right: -4,
+    backgroundColor: "#FF4B4B",
+    borderRadius: 9,
+    width: 17,
+    height: 17,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  unreadBadgeText: { color: "#FFFFFF", fontSize: 10, fontWeight: "800" },
+});

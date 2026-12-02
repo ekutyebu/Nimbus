@@ -5,6 +5,7 @@ import { Platform } from "react-native";
 
 import DashboardScreen from "../screens/DashboardScreen";
 import LessonsListScreen from "../screens/LessonsListScreen";
+import QuestsScreen from "../screens/QuestsScreen";
 import LeaderboardScreen from "../screens/LeaderBoardScreen";
 import ProfileScreen from "../screens/ProfileScreen";
 import { useTheme } from "../contexts/ThemeContext";
@@ -21,39 +22,45 @@ const MainApp: React.FC = () => {
         tabBarStyle: {
           backgroundColor: colors.tabBar,
           borderTopColor: colors.tabBarBorder,
-          height: Platform.OS === "android" ? 95 : 110,
-          paddingBottom: Platform.OS === "android" ? 35 : 50,
-          paddingTop: 10,
+          borderTopWidth: 2,
+          height: Platform.OS === "ios" ? 88 : 68,
+          paddingBottom: Platform.OS === "ios" ? 26 : 10,
+          paddingTop: 8,
         },
         tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.textSecondary,
         tabBarLabelStyle: {
-          fontSize: 12,
-          marginBottom: 4,
+          fontSize: 11,
+          fontWeight: "800",
+          letterSpacing: 0.2,
         },
-        tabBarIcon: ({ color, size }) => {
+        tabBarIcon: ({ color, focused }) => {
           let iconName: keyof typeof Ionicons.glyphMap = "home-outline";
           switch (route.name) {
-            case "Home":
-              iconName = "home-outline";
+            case "Learn":
+              iconName = focused ? "home" : "home-outline";
               break;
-            case "Courses":
-              iconName = "book-outline";
+            case "Practice":
+              iconName = focused ? "barbell" : "barbell-outline";
               break;
-            case "Leaderboard":
-              iconName = "trophy-outline";
+            case "Quests":
+              iconName = focused ? "gift" : "gift-outline";
+              break;
+            case "Leagues":
+              iconName = focused ? "shield" : "shield-outline";
               break;
             case "Profile":
-              iconName = "person-outline";
+              iconName = focused ? "person" : "person-outline";
               break;
           }
-          return <Ionicons name={iconName} size={22} color={color} />;
+          return <Ionicons name={iconName} size={24} color={color} />;
         },
       })}
     >
-      <Tab.Screen name="Home" component={DashboardScreen} />
-      <Tab.Screen name="Courses" component={LessonsListScreen} />
-      <Tab.Screen name="Leaderboard" component={LeaderboardScreen} />
+      <Tab.Screen name="Learn" component={DashboardScreen} />
+      <Tab.Screen name="Practice" component={LessonsListScreen} />
+      <Tab.Screen name="Quests" component={QuestsScreen} />
+      <Tab.Screen name="Leagues" component={LeaderboardScreen} />
       <Tab.Screen name="Profile" component={ProfileScreen} />
     </Tab.Navigator>
   );
