@@ -151,7 +151,7 @@ describe("Duolingo UI Components", () => {
       />
     );
 
-    expect(getByText("UNIT 1")).toBeTruthy();
+    expect(getByText("SECTION 1, UNIT 1")).toBeTruthy();
     expect(getByText("START")).toBeTruthy();
     fireEvent.press(getByTestId("path-node-s3_2"));
     expect(onSelectLesson).toHaveBeenCalledWith(mockLessons[1]);
