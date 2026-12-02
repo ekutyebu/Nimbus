@@ -4,6 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import FontAwesome5 from "react-native-vector-icons/FontAwesome5";
 import { useTheme } from "../contexts/ThemeContext";
 import HeartsDisplay from "./HeartsDisplay";
+import { formatCountdown, MAX_HEARTS } from "../utils/heartRegen";
 
 interface TopResourceBarProps {
   pathEmoji: string;
@@ -11,6 +12,7 @@ interface TopResourceBarProps {
   streakDays: number;
   xp: number;
   hearts: number;
+  nextHeartInSeconds?: number;
   unreadCount?: number;
   onPressPath: () => void;
   onPressNotifications?: () => void;
@@ -22,6 +24,7 @@ const TopResourceBar: React.FC<TopResourceBarProps> = ({
   streakDays,
   xp,
   hearts,
+  nextHeartInSeconds = 0,
   unreadCount = 0,
   onPressPath,
   onPressNotifications,
@@ -56,6 +59,11 @@ const TopResourceBar: React.FC<TopResourceBarProps> = ({
           <Text style={[styles.resourceVal, { color: "#FFC800" }]}>{xp}</Text>
         </View>
         <HeartsDisplay hearts={hearts} />
+        {hearts < MAX_HEARTS && nextHeartInSeconds > 0 && (
+          <View style={styles.regenPill}>
+            <Text style={styles.regenText}>{formatCountdown(nextHeartInSeconds)}</Text>
+          </View>
+        )}
         {onPressNotifications ? (
           <TouchableOpacity onPress={onPressNotifications} style={styles.bellBtn}>
             <Ionicons name="notifications-outline" size={22} color={colors.text} />
@@ -96,6 +104,17 @@ const styles = StyleSheet.create({
   statsGroup: { flexDirection: "row", alignItems: "center", gap: 10 },
   resourceItem: { flexDirection: "row", alignItems: "center", gap: 4 },
   resourceVal: { fontSize: 14, fontWeight: "800" },
+  regenPill: {
+    backgroundColor: "rgba(255, 75, 75, 0.14)",
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 8,
+  },
+  regenText: {
+    color: "#FF4B4B",
+    fontSize: 11,
+    fontWeight: "800",
+  },
   bellBtn: { position: "relative", padding: 2 },
   unreadBadge: {
     position: "absolute",

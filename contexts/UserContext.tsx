@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useRef, ReactNod
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { getSession, clearSession } from "../services/auth";
 import { syncUserProfile } from "../services/api";
+import { computeHeartRegen, MAX_HEARTS } from "../utils/heartRegen";
 
 export type Badge = {
   level: number;
@@ -32,6 +33,7 @@ type User = {
   notificationsEnabled: boolean;
   soundEnabled?: boolean;
   hearts?: number;
+  lastHeartLostAt?: string;
   dailyXP?: number;
 };
 
@@ -154,9 +156,40 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
       return;
     }
     const updatedUser = { ...current, ...updates };
+    if (updates.hearts !== undefined) {
+      if (updates.hearts >= MAX_HEARTS) {
+        updatedUser.lastHeartLostAt = undefined;
+      } else if (!updatedUser.lastHeartLostAt) {
+        updatedUser.lastHeartLostAt = new Date().toISOString();
+      }
+    }
     await saveUser(updatedUser);
     syncUserProfile(updatedUser.userId, updates).catch(() => {});
   };
+
+  useEffect(() => {
+    const currentHearts = user?.hearts ?? MAX_HEARTS;
+    if (!user || currentHearts >= MAX_HEARTS) return;
+
+    const checkRegen = () => {
+      const latest = userRef.current;
+      if (!latest) return;
+      const res = computeHeartRegen(
+        latest.hearts ?? MAX_HEARTS,
+        latest.lastHeartLostAt
+      );
+      if (res.shouldUpdate) {
+        updateUser({
+          hearts: res.hearts,
+          lastHeartLostAt: res.nextLastHeartLostAt,
+        }).catch(() => {});
+      }
+    };
+
+    checkRegen();
+    const timer = setInterval(checkRegen, 30000);
+    return () => clearInterval(timer);
+  }, [user?.userId, user?.hearts, user?.lastHeartLostAt]);
 
   const loadUserProfile = async (userId: string) => {
     try {
