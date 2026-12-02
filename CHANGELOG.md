@@ -2,6 +2,15 @@
 
 All notable changes to **Nimbus** are documented in this file.
 
+## [Unreleased] - Duolingo Bottom Tabs: Feed & Subscription (`feat/duolingo-bottom-tabs-feed-sub`)
+
+### Added
+- `screens/FeedScreen.tsx`: Added Duolingo-style Feed tab with `TopResourceBar`, AWS learner milestone cards, and interactive Celebrate reactions.
+- `screens/SubscriptionScreen.tsx`: Added Duolingo Super-style Subscription tab (`Nimbus Super — Coming Soon`) with `TopResourceBar`, `NimbusMascot`, upcoming perks, and early-access toggle.
+
+### Changed
+- `navigation/MainApp.tsx`: Updated bottom tab bar to match Duolingo's 7-tab icon layout (`Learn`, `Practice`, `Leagues`, `Quests`, `Feed`, `Profile`, `Subscription`) with active rounded pill borders and Duolingo-matching icons.
+
 ## [Unreleased] - Profile Tab Duolingo Upgrade (`feat/tab-profile-duolingo`)
 
 ### Changed
