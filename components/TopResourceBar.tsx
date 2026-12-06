@@ -11,6 +11,7 @@ interface TopResourceBarProps {
   pathLabel: string;
   streakDays: number;
   xp: number;
+  gems?: number;
   hearts: number;
   nextHeartInSeconds?: number;
   unreadCount?: number;
@@ -23,6 +24,7 @@ const TopResourceBar: React.FC<TopResourceBarProps> = ({
   pathLabel,
   streakDays,
   xp,
+  gems,
   hearts,
   nextHeartInSeconds = 0,
   unreadCount = 0,
@@ -58,6 +60,12 @@ const TopResourceBar: React.FC<TopResourceBarProps> = ({
           <Ionicons name="flash" size={18} color="#FFC800" />
           <Text style={[styles.resourceVal, { color: "#FFC800" }]}>{xp}</Text>
         </View>
+        {gems !== undefined && (
+          <View style={styles.resourceItem}>
+            <Ionicons name="diamond" size={16} color="#1CB0F6" />
+            <Text style={[styles.resourceVal, { color: "#1CB0F6" }]}>{gems}</Text>
+          </View>
+        )}
         <HeartsDisplay hearts={hearts} />
         {hearts < MAX_HEARTS && nextHeartInSeconds > 0 && (
           <View style={styles.regenPill}>

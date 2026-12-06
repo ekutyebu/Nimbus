@@ -9,6 +9,7 @@ import ConfettiBurst from "./ConfettiBurst";
 interface LessonCompleteOverlayProps {
   visible: boolean;
   xpEarned: number;
+  gemsEarned?: number;
   accuracy: number;
   maxCombo: number;
   streakDays: number;
@@ -22,6 +23,7 @@ const WEEK_DAYS = ["M", "T", "W", "T", "F", "S", "S"];
 const LessonCompleteOverlay: React.FC<LessonCompleteOverlayProps> = ({
   visible,
   xpEarned,
+  gemsEarned = 0,
   accuracy,
   maxCombo,
   streakDays,
@@ -118,6 +120,22 @@ const LessonCompleteOverlay: React.FC<LessonCompleteOverlayProps> = ({
                     🔥 {maxCombo}x
                   </Text>
                 </View>
+
+                {gemsEarned > 0 && (
+                  <View
+                    style={[
+                      styles.statBox,
+                      { backgroundColor: colors.background, borderColor: "#1CB0F6" },
+                    ]}
+                  >
+                    <Text style={[styles.statLabel, { color: "#1CB0F6" }]}>
+                      GEMS EARNED
+                    </Text>
+                    <Text style={[styles.statValue, { color: colors.text }]}>
+                      💎 +{gemsEarned}
+                    </Text>
+                  </View>
+                )}
               </View>
 
               <View style={styles.buttonWrap}>

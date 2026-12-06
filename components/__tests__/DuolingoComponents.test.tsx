@@ -52,7 +52,9 @@ import DuolingoButton from "../DuolingoButton";
 import HeartsDisplay from "../HeartsDisplay";
 import LessonFeedbackSheet from "../LessonFeedbackSheet";
 import DailyQuestsCard from "../DailyQuestsCard";
+import FriendQuestCard from "../FriendQuestCard";
 import LearningPathMap from "../LearningPathMap";
+import { calculateLessonGems } from "../../contexts/LessonContext";
 import { Lesson } from "../../types/lesson";
 
 describe("Duolingo UI Components", () => {
@@ -157,5 +159,43 @@ describe("Duolingo UI Components", () => {
     expect(onSelectLesson).not.toHaveBeenCalled();
     fireEvent.press(getByTestId("popover-start-s3_2"));
     expect(onSelectLesson).toHaveBeenCalledWith(mockLessons[1]);
+  });
+
+  it("FriendQuestCard renders squad progress, nudge, and claim states", () => {
+    const onNudge = jest.fn();
+    const onClaim = jest.fn();
+    const { getByText, rerender } = render(
+      <FriendQuestCard
+        userLessons={2}
+        partnerLessons={5}
+        targetLessons={10}
+        onNudge={onNudge}
+        onClaim={onClaim}
+      />
+    );
+
+    expect(getByText("FRIEND QUEST")).toBeTruthy();
+    expect(getByText("7/10")).toBeTruthy();
+    fireEvent.press(getByText("Nudge Partner"));
+    expect(onNudge).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <FriendQuestCard
+        userLessons={5}
+        partnerLessons={5}
+        targetLessons={10}
+        onNudge={onNudge}
+        onClaim={onClaim}
+      />
+    );
+    expect(getByText("10/10")).toBeTruthy();
+    fireEvent.press(getByText("CLAIM REWARD"));
+    expect(onClaim).toHaveBeenCalledTimes(1);
+  });
+
+  it("calculateLessonGems awards base gems plus bonus for >=90% accuracy", () => {
+    expect(calculateLessonGems(0)).toBe(10);
+    expect(calculateLessonGems(80)).toBe(20);
+    expect(calculateLessonGems(100)).toBe(35);
   });
 });

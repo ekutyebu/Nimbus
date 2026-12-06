@@ -135,6 +135,7 @@ const DashboardScreen = ({ navigation }: any) => {
       pathLabel={activePathLabel}
       streakDays={user.streakDays}
       xp={user.xp}
+      gems={user.gems ?? 500}
       hearts={user.hearts ?? 5}
       unreadCount={unreadCount}
       onPressPath={() => navigation.navigate("ChangeLearningPath")}

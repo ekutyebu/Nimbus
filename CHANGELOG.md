@@ -2,6 +2,17 @@
 
 All notable changes to **Nimbus** are documented in this file.
 
+## [Unreleased] - Duolingo Gems Economy & Weekly Friend Quests (`feat/duolingo-gems-and-friend-quests`)
+
+### Added
+- `contexts/UserContext.tsx` & `contexts/LessonContext.tsx`: Separated `gems` currency from `xp` (with `addGems`, `spendGems`, and `calculateLessonGems` awarding Gems on lesson completion).
+- `components/FriendQuestCard.tsx`: Added weekly Duolingo-style Friend Quest card with squad progress bar, partner nudge action, and +50 Gems & 2x XP claimable reward.
+
+### Changed
+- `components/TopResourceBar.tsx` & all tab screens: Added live `gems` (💎) counter alongside streak, XP, and hearts.
+- `components/LessonCompleteOverlay.tsx` & `screens/LessonPlayerScreen.tsx`: Added `+Gems` earned stat card to Stage 1 completion summary.
+- `screens/QuestsScreen.tsx`: Switched AWS Shop purchases (Streak Freeze, Double XP Booster, Heart Refill) from XP to Gems, added Gem rewards to Daily Quest chests, and integrated `FriendQuestCard`.
+
 ## [Unreleased] - Duolingo 2-Stage Lesson Complete & Streak Extended (`feat/duolingo-celebration-stage-2`)
 
 ### Added

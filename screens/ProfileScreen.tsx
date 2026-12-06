@@ -123,6 +123,7 @@ const ProfileScreen: React.FC = () => {
           pathLabel={activePathLabel}
           streakDays={user.streakDays}
           xp={user.xp}
+          gems={user.gems ?? 500}
           hearts={user.hearts ?? 5}
           onPressPath={() => navigation.navigate("ChangeLearningPath")}
         />
