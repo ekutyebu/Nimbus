@@ -2,6 +2,15 @@
 
 All notable changes to **Nimbus** are documented in this file.
 
+## [Unreleased] - CI/CD Security Gate & Automatic EAS OTA Updates (`feat/cicd-security-and-ota`)
+
+### Added
+- `.github/workflows/ci.yml`: Added `security-checks` job (AWS/private key secret scan, `npm audit --omit=dev --audit-level=critical`, and Python `bandit` SAST) plus `cd-ota-update` (automatic `eas update` to `production` on `master` after all tests & security checks pass) and `cd-android-preview-build` (manual shareable APK build).
+- `backend/content_sync/aws_docs_sync.py` & `backend/requirements.txt`: Switched RSS XML parsing from `xml.etree.ElementTree` to `defusedxml.ElementTree` to eliminate XXE/XML entity attacks (`Bandit B314`).
+
+### Changed
+- `eas.json`: Configured `development`, `preview` (shareable Android APK), and `production` EAS Update channels.
+
 ## [Unreleased] - Online Cloud Backend, Auto-Sync Queue & Real Data Only (`feat/online-sync-and-real-data`)
 
 ### Added
