@@ -2,6 +2,15 @@
 
 All notable changes to **Nimbus** are documented in this file.
 
+## [Unreleased] - AWS Lambda Backend Support & Deploy Guide (`feat/aws-lambda-backend`)
+
+### Added
+- `backend/combined_app.py` & `backend/requirements.txt`: Added `mangum>=0.19.0` and `handler = Mangum(app, lifespan="on")` so the combined FastAPI backend runs on AWS Lambda + Lambda Function URL ($0 Always Free tier).
+- `docs/AWS_LAMBDA_DEPLOY_GUIDE.md`: Added step-by-step architecture and deployment guide for AWS Lambda + DynamoDB in `eu-north-1`.
+
+### Changed
+- `backend/shared/dynamodb.py`: Updated `get_dynamodb_resource()` to omit static `"local"` keys when running on AWS without a custom endpoint URL so `boto3` automatically uses the Lambda IAM Execution Role.
+
 ## [Unreleased] - CI/CD Security Gate & Automatic EAS OTA Updates (`feat/cicd-security-and-ota`)
 
 ### Added
