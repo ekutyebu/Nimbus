@@ -10,34 +10,78 @@ import Animated, {
 } from "react-native-reanimated";
 import { useTheme } from "../contexts/ThemeContext";
 
+export type MascotMood = "idle" | "happy" | "sad" | "celebrating" | "thinking";
+
 interface NimbusMascotProps {
   message: string;
   accentColor?: string;
+  mood?: MascotMood;
 }
 
 const NimbusMascot: React.FC<NimbusMascotProps> = ({
   message,
   accentColor = "#FF9900",
+  mood = "idle",
 }) => {
   const { theme, colors } = useTheme();
   const floatY = useSharedValue(0);
+  const shakeX = useSharedValue(0);
+  const scale = useSharedValue(1);
 
   useEffect(() => {
-    floatY.value = withRepeat(
-      withSequence(
-        withTiming(-5, { duration: 1100 }),
-        withTiming(0, { duration: 1100 })
-      ),
-      -1,
-      false
-    );
-  }, [floatY]);
+    if (mood === "happy" || mood === "celebrating") {
+      shakeX.value = 0;
+      scale.value = withSequence(
+        withTiming(1.16, { duration: 140 }),
+        withTiming(1, { duration: 180 })
+      );
+      floatY.value = withRepeat(
+        withSequence(
+          withTiming(-8, { duration: 420 }),
+          withTiming(0, { duration: 420 })
+        ),
+        mood === "celebrating" ? -1 : 2,
+        false
+      );
+    } else if (mood === "sad") {
+      scale.value = withTiming(0.95, { duration: 150 });
+      floatY.value = withTiming(2, { duration: 250 });
+      shakeX.value = withSequence(
+        withTiming(-5, { duration: 70 }),
+        withTiming(5, { duration: 70 }),
+        withTiming(-4, { duration: 70 }),
+        withTiming(0, { duration: 70 })
+      );
+    } else {
+      scale.value = withTiming(1, { duration: 150 });
+      shakeX.value = 0;
+      floatY.value = withRepeat(
+        withSequence(
+          withTiming(-5, { duration: 1100 }),
+          withTiming(0, { duration: 1100 })
+        ),
+        -1,
+        false
+      );
+    }
+  }, [mood, floatY, shakeX, scale]);
 
   const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: floatY.value }],
+    transform: [
+      { translateY: floatY.value },
+      { translateX: shakeX.value },
+      { scale: scale.value },
+    ],
   }));
 
   const isDark = theme === "dark";
+  const eyeColor = isDark ? "#232F3E" : "#FFFFFF";
+  const mouthPath =
+    mood === "sad"
+      ? "M27 36c2-2.5 9-2.5 11 0"
+      : mood === "celebrating" || mood === "happy"
+      ? "M25 31c3 4.5 11 4.5 14 0"
+      : "M27 33c2 2.5 9 2.5 11 0";
 
   return (
     <View style={styles.row} testID="nimbus-mascot">
@@ -49,10 +93,31 @@ const NimbusMascot: React.FC<NimbusMascotProps> = ({
             stroke={accentColor}
             strokeWidth={3}
           />
-          <Circle cx={26} cy={27} r={3} fill={isDark ? "#232F3E" : "#FFFFFF"} />
-          <Circle cx={40} cy={27} r={3} fill={isDark ? "#232F3E" : "#FFFFFF"} />
+          {mood === "happy" || mood === "celebrating" ? (
+            <>
+              <Path
+                d="M23 27c1.5-2.5 4.5-2.5 6 0"
+                stroke={eyeColor}
+                strokeWidth={2.5}
+                strokeLinecap="round"
+                fill="none"
+              />
+              <Path
+                d="M37 27c1.5-2.5 4.5-2.5 6 0"
+                stroke={eyeColor}
+                strokeWidth={2.5}
+                strokeLinecap="round"
+                fill="none"
+              />
+            </>
+          ) : (
+            <>
+              <Circle cx={26} cy={27} r={3} fill={eyeColor} />
+              <Circle cx={40} cy={27} r={3} fill={eyeColor} />
+            </>
+          )}
           <Path
-            d="M27 33c2 2.5 9 2.5 11 0"
+            d={mouthPath}
             stroke={accentColor}
             strokeWidth={2.5}
             strokeLinecap="round"
