@@ -18,6 +18,7 @@ import { useTheme } from "../contexts/ThemeContext";
 import { getJobRoleById } from "../data/jobRoles";
 import TopResourceBar from "../components/TopResourceBar";
 import AdventureCard from "../components/AdventureCard";
+import FriendQuestCard from "../components/FriendQuestCard";
 
 type SubTab = "quests" | "shop";
 
@@ -27,10 +28,12 @@ type QuestItem = {
   current: number;
   target: number;
   rewardXP: number;
+  rewardGems: number;
   icon: keyof typeof Ionicons.glyphMap;
 };
 
 const CLAIMED_QUESTS_KEY_PREFIX = "@nimbus_claimed_quests_";
+const FRIEND_QUEST_KEY_PREFIX = "@nimbus_friend_quest_";
 
 const getTodayKey = () => {
   const now = new Date();
@@ -40,15 +43,25 @@ const getTodayKey = () => {
   return `${CLAIMED_QUESTS_KEY_PREFIX}${y}-${m}-${d}`;
 };
 
+const getWeekKey = () => {
+  const now = new Date();
+  const startOfYear = new Date(now.getFullYear(), 0, 1);
+  const days = Math.floor((now.getTime() - startOfYear.getTime()) / 86400000);
+  const week = Math.ceil((days + startOfYear.getDay() + 1) / 7);
+  return `${FRIEND_QUEST_KEY_PREFIX}${now.getFullYear()}-W${week}`;
+};
+
 const QuestsScreen: React.FC = () => {
   const navigation = useNavigation<any>();
-  const { user, updateUser, addXP } = useUser();
+  const { user, updateUser, addXP, addGems } = useUser();
   const { progress } = useLesson();
   const { theme, colors } = useTheme();
   const isDark = theme === "dark";
 
   const [activeTab, setActiveTab] = useState<SubTab>("quests");
   const [claimedIds, setClaimedIds] = useState<string[]>([]);
+  const [friendQuestClaimed, setFriendQuestClaimed] = useState(false);
+  const [friendNudged, setFriendNudged] = useState(false);
   const [bannerMessage, setBannerMessage] = useState<{ text: string; ok: boolean } | null>(null);
   const [chestScale] = useState(() => new Animated.Value(1));
 
@@ -64,6 +77,7 @@ const QuestsScreen: React.FC = () => {
   const dailyXP = user?.dailyXP ?? 0;
   const streakDays = user?.streakDays ?? 0;
   const xpBalance = user?.xp ?? 0;
+  const gemsBalance = user?.gems ?? 500;
   const hearts = user?.hearts ?? 5;
   const streakProtectors = user?.boosters?.streakProtectors ?? 0;
   const doubleXpCount = user?.boosters?.doubleXp ?? 0;
@@ -77,6 +91,16 @@ const QuestsScreen: React.FC = () => {
         }
       })
       .catch(() => {});
+
+    AsyncStorage.getItem(getWeekKey())
+      .then((raw) => {
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed?.claimed) setFriendQuestClaimed(true);
+          if (parsed?.nudged) setFriendNudged(true);
+        }
+      })
+      .catch(() => {});
   }, []);
 
   const quests: QuestItem[] = useMemo(
@@ -87,6 +111,7 @@ const QuestsScreen: React.FC = () => {
         current: Math.min(dailyXP, 50),
         target: 50,
         rewardXP: 25,
+        rewardGems: 20,
         icon: "flash",
       },
       {
@@ -95,6 +120,7 @@ const QuestsScreen: React.FC = () => {
         current: Math.min(lessonsCompleted, 2),
         target: 2,
         rewardXP: 35,
+        rewardGems: 25,
         icon: "book",
       },
       {
@@ -103,6 +129,7 @@ const QuestsScreen: React.FC = () => {
         current: streakDays > 0 ? 1 : 0,
         target: 1,
         rewardXP: 20,
+        rewardGems: 15,
         icon: "flame",
       },
     ],
@@ -137,10 +164,40 @@ const QuestsScreen: React.FC = () => {
     try {
       await AsyncStorage.setItem(getTodayKey(), JSON.stringify(nextClaimed));
       await addXP(quest.rewardXP);
-      showFeedback(`Chest opened! +${quest.rewardXP} XP added to your AWS profile.`, true);
+      await addGems(quest.rewardGems);
+      showFeedback(
+        `Chest opened! +${quest.rewardXP} XP and +${quest.rewardGems} 💎 added to your AWS profile.`,
+        true
+      );
     } catch {
       showFeedback("Could not claim reward right now.", false);
     }
+  };
+
+  const handleNudgeFriend = async () => {
+    setFriendNudged(true);
+    await AsyncStorage.setItem(
+      getWeekKey(),
+      JSON.stringify({ claimed: friendQuestClaimed, nudged: true })
+    ).catch(() => {});
+    showFeedback("Nudged Alex Rivera! Your squad is one step closer to +50 💎.", true);
+  };
+
+  const handleClaimFriendQuest = async () => {
+    if (friendQuestClaimed) return;
+    setFriendQuestClaimed(true);
+    await AsyncStorage.setItem(
+      getWeekKey(),
+      JSON.stringify({ claimed: true, nudged: friendNudged })
+    ).catch(() => {});
+    await updateUser({
+      gems: gemsBalance + 50,
+      boosters: {
+        doubleXp: doubleXpCount + 1,
+        streakProtectors,
+      },
+    });
+    showFeedback("Friend Quest complete! +50 💎 and a 2x XP Booster added!", true);
   };
 
   const handleBuyStreakFreeze = async () => {
@@ -149,12 +206,12 @@ const QuestsScreen: React.FC = () => {
       showFeedback("You already have the maximum 2 Streak Freezes equipped.", false);
       return;
     }
-    if (xpBalance < cost) {
-      showFeedback(`Need ${cost - xpBalance} more XP for a Streak Freeze.`, false);
+    if (gemsBalance < cost) {
+      showFeedback(`Need ${cost - gemsBalance} more 💎 for a Streak Freeze.`, false);
       return;
     }
     await updateUser({
-      xp: xpBalance - cost,
+      gems: gemsBalance - cost,
       boosters: {
         doubleXp: doubleXpCount,
         streakProtectors: streakProtectors + 1,
@@ -165,12 +222,12 @@ const QuestsScreen: React.FC = () => {
 
   const handleBuyDoubleXp = async () => {
     const cost = 150;
-    if (xpBalance < cost) {
-      showFeedback(`Need ${cost - xpBalance} more XP for a Double XP Boost.`, false);
+    if (gemsBalance < cost) {
+      showFeedback(`Need ${cost - gemsBalance} more 💎 for a Double XP Boost.`, false);
       return;
     }
     await updateUser({
-      xp: xpBalance - cost,
+      gems: gemsBalance - cost,
       boosters: {
         doubleXp: doubleXpCount + 1,
         streakProtectors,
@@ -185,12 +242,12 @@ const QuestsScreen: React.FC = () => {
       showFeedback("Your hearts are already full (5/5).", false);
       return;
     }
-    if (xpBalance < cost) {
-      showFeedback(`Need ${cost - xpBalance} more XP to refill hearts.`, false);
+    if (gemsBalance < cost) {
+      showFeedback(`Need ${cost - gemsBalance} more 💎 to refill hearts.`, false);
       return;
     }
     await updateUser({
-      xp: xpBalance - cost,
+      gems: gemsBalance - cost,
       hearts: 5,
     });
     showFeedback("Hearts refilled to 5/5! Ready for more AWS challenges.", true);
@@ -205,6 +262,7 @@ const QuestsScreen: React.FC = () => {
           pathLabel={activePathLabel}
           streakDays={streakDays}
           xp={xpBalance}
+          gems={gemsBalance}
           hearts={hearts}
           onPressPath={() => navigation.navigate("ChangeLearningPath")}
         />
@@ -340,6 +398,15 @@ const QuestsScreen: React.FC = () => {
                 </View>
               </View>
 
+              {/* Weekly Friend Quest */}
+              <FriendQuestCard
+                userLessons={lessonsCompleted}
+                nudged={friendNudged}
+                claimed={friendQuestClaimed}
+                onNudge={handleNudgeFriend}
+                onClaim={handleClaimFriendQuest}
+              />
+
               {/* Daily Quests + Claimable Chests */}
               <View
                 style={[
@@ -410,7 +477,7 @@ const QuestsScreen: React.FC = () => {
 
                         <View style={styles.questFooter}>
                           <Text style={[styles.rewardLabel, { color: colors.textSecondary }]}>
-                            Reward: +{quest.rewardXP} XP Chest
+                            Reward: +{quest.rewardXP} XP • +{quest.rewardGems} 💎
                           </Text>
                           {done && !claimed ? (
                             <TouchableOpacity
@@ -449,10 +516,10 @@ const QuestsScreen: React.FC = () => {
               >
                 <View>
                   <Text style={[styles.shopBalanceLabel, { color: colors.textSecondary }]}>
-                    Available Balance
+                    Available Gems
                   </Text>
-                  <Text style={[styles.shopBalanceValue, { color: "#FF9900" }]}>
-                    ⚡ {xpBalance} XP
+                  <Text style={[styles.shopBalanceValue, { color: "#1CB0F6" }]}>
+                    💎 {gemsBalance} Gems
                   </Text>
                 </View>
                 <View style={styles.inventoryPills}>
@@ -498,7 +565,7 @@ const QuestsScreen: React.FC = () => {
                   onPress={handleBuyStreakFreeze}
                 >
                   <Text style={styles.buyBtnText}>
-                    {streakProtectors >= 2 ? "MAX" : "200 XP"}
+                    {streakProtectors >= 2 ? "MAX" : "200 💎"}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -525,7 +592,7 @@ const QuestsScreen: React.FC = () => {
                   </Text>
                 </View>
                 <TouchableOpacity style={styles.buyBtn} onPress={handleBuyDoubleXp}>
-                  <Text style={styles.buyBtnText}>150 XP</Text>
+                  <Text style={styles.buyBtnText}>150 💎</Text>
                 </TouchableOpacity>
               </View>
 
@@ -555,7 +622,7 @@ const QuestsScreen: React.FC = () => {
                   onPress={handleRefillHearts}
                 >
                   <Text style={styles.buyBtnText}>
-                    {hearts >= 5 ? "FULL" : "100 XP"}
+                    {hearts >= 5 ? "FULL" : "100 💎"}
                   </Text>
                 </TouchableOpacity>
               </View>

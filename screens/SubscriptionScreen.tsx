@@ -67,6 +67,7 @@ const SubscriptionScreen: React.FC = () => {
           pathLabel={activePathLabel}
           streakDays={user?.streakDays ?? 0}
           xp={user?.xp ?? 0}
+          gems={user?.gems ?? 500}
           hearts={user?.hearts ?? 5}
           onPressPath={() => navigation.navigate("ChangeLearningPath")}
         />

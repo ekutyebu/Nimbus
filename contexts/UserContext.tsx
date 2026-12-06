@@ -35,6 +35,7 @@ type User = {
   hearts?: number;
   lastHeartLostAt?: string;
   dailyXP?: number;
+  gems?: number;
 };
 
 type UserContextType = {
@@ -45,6 +46,8 @@ type UserContextType = {
   createUser: (userData: User) => Promise<void>;
   updateUser: (updates: Partial<User>) => Promise<void>;
   addXP: (amount: number) => Promise<void>;
+  addGems: (amount: number) => Promise<void>;
+  spendGems: (amount: number) => Promise<boolean>;
   setLearningPath: (mode: "role" | "service", selection: string) => Promise<void>;
   loadUserProfile: (userId: string) => Promise<void>;
   clearUser: () => Promise<void>;
@@ -89,6 +92,10 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
               needsSave = true;
             }
           }
+        }
+        if (parsedUser.gems === undefined) {
+          parsedUser.gems = 500;
+          needsSave = true;
         }
         if (needsSave) {
           parsedUser.badges = updatedBadges;
@@ -150,6 +157,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         adventuresCompleted: [],
         dailyGoal: 10,
         notificationsEnabled: true,
+        gems: 500,
         ...updates,
       };
       await saveUser(newUser);
@@ -241,6 +249,22 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     await updateUser({ xp: newXP, level: newLevel, badges: updatedBadges });
   };
 
+  const addGems = async (amount: number) => {
+    const current = userRef.current;
+    if (!current || amount <= 0) return;
+    const currentGems = current.gems ?? 500;
+    await updateUser({ gems: currentGems + amount });
+  };
+
+  const spendGems = async (amount: number): Promise<boolean> => {
+    const current = userRef.current;
+    if (!current || amount <= 0) return false;
+    const currentGems = current.gems ?? 500;
+    if (currentGems < amount) return false;
+    await updateUser({ gems: currentGems - amount });
+    return true;
+  };
+
   const setLearningPath = async (mode: "role" | "service", selection: string) => {
     const updates: Partial<User> = { mode };
     if (mode === "role") {
@@ -263,7 +287,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
   };
 
   return (
-    <UserContext.Provider value={{ user, loading, initialRoute, isSessionLoading, createUser, updateUser, addXP, setLearningPath, loadUserProfile, clearUser }}>
+    <UserContext.Provider value={{ user, loading, initialRoute, isSessionLoading, createUser, updateUser, addXP, addGems, spendGems, setLearningPath, loadUserProfile, clearUser }}>
       {children}
     </UserContext.Provider>
   );

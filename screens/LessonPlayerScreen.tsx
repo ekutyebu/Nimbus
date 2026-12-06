@@ -13,7 +13,7 @@ import * as Progress from "react-native-progress";
 import * as Haptics from "expo-haptics";
 import { useRoute, useNavigation } from "@react-navigation/native";
 import { getLessonById } from "../data/lessons/index";
-import { useLesson } from "../contexts/LessonContext";
+import { useLesson, calculateLessonGems } from "../contexts/LessonContext";
 import { useUser } from "../contexts/UserContext";
 import { useTheme } from "../contexts/ThemeContext";
 import { Colors } from "../constants/colors";
@@ -551,6 +551,7 @@ const LessonPlayerScreen: React.FC = () => {
       <LessonCompleteOverlay
         visible={showCompletionModal}
         xpEarned={xpEarned}
+        gemsEarned={calculateLessonGems(finalAccuracy)}
         accuracy={finalAccuracy}
         maxCombo={maxCombo}
         streakDays={user?.streakDays ?? 1}

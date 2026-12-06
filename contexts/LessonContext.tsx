@@ -29,6 +29,13 @@ const LessonContext = createContext<LessonContextType | undefined>(undefined);
 const LESSON_PROGRESS_KEY = "@nimbus_lesson_progress";
 const MISTAKES_STORAGE_KEY = "@nimbus_mistakes";
 
+export const calculateLessonGems = (score: number): number => {
+  const safeScore = Math.max(0, Math.min(100, score));
+  const baseGems = Math.max(10, Math.round(safeScore * 0.25));
+  const perfectBonus = safeScore >= 90 ? 10 : 0;
+  return baseGems + perfectBonus;
+};
+
 export const LessonProvider = ({ children }: { children: ReactNode }) => {
   const [progress, setProgress] = useState<Record<string, LessonProgress>>({});
   const [mistakes, setMistakes] = useState<MistakeRecord[]>([]);
@@ -111,6 +118,7 @@ export const LessonProvider = ({ children }: { children: ReactNode }) => {
     if (!lesson) return 0;
 
     const xpEarned = calculateXP(lesson.xpReward, lesson.difficulty);
+    const gemsEarned = calculateLessonGems(score);
 
     const lessonProgress: LessonProgress = {
       lessonId,
@@ -144,6 +152,7 @@ export const LessonProvider = ({ children }: { children: ReactNode }) => {
     const updates: any = {
       xp: newXP,
       dailyXP: (user.dailyXP ?? 0) + xpEarned,
+      gems: (user.gems ?? 500) + gemsEarned,
       level: newLevel,
       streakDays: streakResult.newStreakDays,
       lastActiveDate: new Date().toISOString(),
