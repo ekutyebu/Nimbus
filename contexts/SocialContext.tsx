@@ -1,6 +1,11 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, ReactNode } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useUser } from "./UserContext";
+import {
+  fetchRemoteFriends,
+  followUserRemote,
+  unfollowUserRemote,
+} from "../services/api";
 
 const SOCIAL_STORAGE_KEY_PREFIX = "@nimbus_social_";
 
@@ -50,8 +55,18 @@ export const SocialProvider = ({ children }: { children: ReactNode }) => {
     if (!user) return;
     setLoading(true);
     try {
-      const data = await readSocialData(user.userId);
-      setSocialData(data);
+      const remote = await fetchRemoteFriends(user.userId);
+      if (remote) {
+        const nextData: SocialData = {
+          followers: remote.followers ?? [],
+          following: remote.following ?? [],
+        };
+        await writeSocialData(user.userId, nextData);
+        setSocialData(nextData);
+      } else {
+        const data = await readSocialData(user.userId);
+        setSocialData(data);
+      }
     } catch (error) {
       console.error("Failed to load social data:", error);
       setSocialData({ followers: [], following: [] });
@@ -95,6 +110,7 @@ export const SocialProvider = ({ children }: { children: ReactNode }) => {
       await writeSocialData(user.userId, updatedCurrentData);
       await writeSocialData(targetUserId, updatedTargetData);
       setSocialData(updatedCurrentData);
+      followUserRemote(user.userId, targetUserId).catch(() => {});
     } catch (error) {
       console.warn("Failed to persist follow:", error);
     }
@@ -120,6 +136,7 @@ export const SocialProvider = ({ children }: { children: ReactNode }) => {
       await writeSocialData(user.userId, updatedCurrentData);
       await writeSocialData(targetUserId, updatedTargetData);
       setSocialData(updatedCurrentData);
+      unfollowUserRemote(user.userId, targetUserId).catch(() => {});
     } catch (error) {
       console.warn("Failed to persist unfollow:", error);
     }

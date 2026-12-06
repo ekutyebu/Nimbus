@@ -1,7 +1,9 @@
 import React, { createContext, useContext, useState, useEffect, useRef, ReactNode } from "react";
+import { AppState } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { getSession, clearSession } from "../services/auth";
-import { syncUserProfile } from "../services/api";
+import { syncUserProfile, fetchRemoteUserProfile } from "../services/api";
+import { flushSyncQueue } from "../services/syncQueue";
 import { computeHeartRegen, MAX_HEARTS } from "../utils/heartRegen";
 
 export type Badge = {
@@ -66,6 +68,48 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     loadUser();
+  }, []);
+
+  // Auto-sync pending offline queue & refresh remote profile when online/active
+  useEffect(() => {
+    const runAutoSync = async () => {
+      const current = userRef.current;
+      if (!current) return;
+      const { remaining } = await flushSyncQueue().catch(() => ({ flushed: 0, remaining: 1 }));
+      if (remaining === 0) {
+        const remote = await fetchRemoteUserProfile(current.userId).catch(() => null);
+        if (remote && userRef.current?.userId === current.userId) {
+          const merged = { ...userRef.current, ...remote } as User;
+          await saveUser(merged);
+        }
+      }
+    };
+
+    const appStateSub = AppState.addEventListener("change", (state) => {
+      if (state === "active") {
+        runAutoSync().catch(() => {});
+      }
+    });
+
+    const g = globalThis as any;
+    const onOnline = () => {
+      runAutoSync().catch(() => {});
+    };
+    if (g?.window?.addEventListener) {
+      g.window.addEventListener("online", onOnline);
+    }
+
+    const interval = setInterval(() => {
+      runAutoSync().catch(() => {});
+    }, 20000);
+
+    return () => {
+      appStateSub.remove();
+      clearInterval(interval);
+      if (g?.window?.removeEventListener) {
+        g.window.removeEventListener("online", onOnline);
+      }
+    };
   }, []);
 
   const loadUser = async () => {
