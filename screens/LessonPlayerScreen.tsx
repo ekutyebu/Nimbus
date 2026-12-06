@@ -22,6 +22,7 @@ import HeartsDisplay from "../components/HeartsDisplay";
 import LessonFeedbackSheet from "../components/LessonFeedbackSheet";
 import NimbusMascot from "../components/NimbusMascot";
 import ConfettiBurst from "../components/ConfettiBurst";
+import LessonCompleteOverlay from "../components/LessonCompleteOverlay";
 import { playFeedbackSound } from "../utils/soundUtils";
 import { computeHeartRegen, formatCountdown } from "../utils/heartRegen";
 
@@ -49,6 +50,8 @@ const LessonPlayerScreen: React.FC = () => {
   const [isStepCorrect, setIsStepCorrect] = useState(false);
   const [correctAnswers, setCorrectAnswers] = useState(0);
   const [comboCount, setComboCount] = useState(0);
+  const [maxCombo, setMaxCombo] = useState(0);
+  const [finalAccuracy, setFinalAccuracy] = useState(100);
   const [hearts, setHearts] = useState<number>(user?.hearts ?? MAX_HEARTS);
   const [showOutOfHeartsModal, setShowOutOfHeartsModal] = useState(false);
   const [showCompletionModal, setShowCompletionModal] = useState(false);
@@ -127,6 +130,7 @@ const LessonPlayerScreen: React.FC = () => {
       const nextCombo = comboCount + 1;
       setCorrectAnswers((c) => c + 1);
       setComboCount(nextCombo);
+      setMaxCombo((m) => Math.max(m, nextCombo));
       playFeedbackSound("correct", user?.soundEnabled ?? true, nextCombo);
       if (practiceMode) {
         resolveMistake(lessonId, currentStep).catch(() => {});
@@ -171,6 +175,7 @@ const LessonPlayerScreen: React.FC = () => {
         100,
         Math.round((correctAnswers / interactiveCount) * 100)
       );
+      setFinalAccuracy(score);
       const earnedXP = await completeLesson(lessonId, score);
       setXpEarned(earnedXP);
       playFeedbackSound("complete", user?.soundEnabled ?? true);
@@ -542,30 +547,17 @@ const LessonPlayerScreen: React.FC = () => {
         </View>
       </Modal>
 
-      {/* Completion Modal */}
-      <Modal
+      {/* Duolingo 2-Stage Lesson Complete + Streak Extended Overlay */}
+      <LessonCompleteOverlay
         visible={showCompletionModal}
-        transparent
-        animationType="fade"
-        onRequestClose={handleClose}
-      >
-        <View style={styles.modalOverlay}>
-          <ConfettiBurst visible={showCompletionModal} />
-          <View style={styles.modalContent}>
-            <Ionicons name="trophy" size={56} color="#FFC800" />
-            <Text style={styles.modalTitle}>Lesson Complete!</Text>
-            <Text style={styles.modalXP}>+{xpEarned} XP</Text>
-            <Text style={styles.modalScore}>
-              Awesome work! Keep your streak going.
-            </Text>
-            <DuolingoButton
-              title="Continue"
-              variant="accent"
-              onPress={handleClose}
-            />
-          </View>
-        </View>
-      </Modal>
+        xpEarned={xpEarned}
+        accuracy={finalAccuracy}
+        maxCombo={maxCombo}
+        streakDays={user?.streakDays ?? 1}
+        streakFreezes={user?.boosters?.streakProtectors ?? 0}
+        lessonTitle={lesson.title}
+        onFinish={handleClose}
+      />
       <ConfettiBurst visible={showFeedback && isStepCorrect && comboCount >= 2} />
     </SafeAreaView>
   );
