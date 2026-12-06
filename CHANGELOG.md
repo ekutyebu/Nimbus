@@ -2,6 +2,15 @@
 
 All notable changes to **Nimbus** are documented in this file.
 
+## [Unreleased] - Duolingo Mascot Moods & Confetti Effects (`feat/duolingo-animations-and-confetti`)
+
+### Added
+- `components/ConfettiBurst.tsx`: Added particle confetti burst animation triggered on lesson completion and 2x+ combo streaks.
+
+### Changed
+- `components/NimbusMascot.tsx`: Added animated mood states (`idle`, `happy`, `sad`, `celebrating`, `thinking`) with spring bounce, head-shake, and expressive eyes/mouth.
+- `screens/LessonPlayerScreen.tsx`: Wired `NimbusMascot` mood states and `ConfettiBurst` into question feedback and lesson completion.
+
 ## [Unreleased] - Duolingo Lesson & Unit Styling (`feat/duolingo-lesson-and-unit-style`)
 
 ### Changed

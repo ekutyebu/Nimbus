@@ -21,6 +21,7 @@ import DuolingoButton from "../components/DuolingoButton";
 import HeartsDisplay from "../components/HeartsDisplay";
 import LessonFeedbackSheet from "../components/LessonFeedbackSheet";
 import NimbusMascot from "../components/NimbusMascot";
+import ConfettiBurst from "../components/ConfettiBurst";
 import { playFeedbackSound } from "../utils/soundUtils";
 import { computeHeartRegen, formatCountdown } from "../utils/heartRegen";
 
@@ -65,7 +66,8 @@ const LessonPlayerScreen: React.FC = () => {
         <Text style={{ color: "#fff", textAlign: "center", marginTop: 50 }}>
           Lesson not found
         </Text>
-      </SafeAreaView>
+        <ConfettiBurst visible={showFeedback && isStepCorrect && comboCount >= 2} />
+    </SafeAreaView>
     );
   }
 
@@ -282,6 +284,15 @@ const LessonPlayerScreen: React.FC = () => {
               <NimbusMascot
                 message={currentContent.question || "Choose the best AWS answer:"}
                 accentColor="#1CB0F6"
+                mood={
+                  showFeedback
+                    ? isStepCorrect
+                      ? comboCount >= 2
+                        ? "celebrating"
+                        : "happy"
+                      : "sad"
+                    : "thinking"
+                }
               />
             </View>
 
@@ -496,6 +507,7 @@ const LessonPlayerScreen: React.FC = () => {
         onRequestClose={() => setShowOutOfHeartsModal(false)}
       >
         <View style={styles.modalOverlay}>
+          <ConfettiBurst visible={showCompletionModal} />
           <View style={styles.modalContent}>
             <Ionicons name="heart-dislike" size={56} color="#FF4B4B" />
             <Text style={styles.modalTitle}>Out of Hearts!</Text>
@@ -538,6 +550,7 @@ const LessonPlayerScreen: React.FC = () => {
         onRequestClose={handleClose}
       >
         <View style={styles.modalOverlay}>
+          <ConfettiBurst visible={showCompletionModal} />
           <View style={styles.modalContent}>
             <Ionicons name="trophy" size={56} color="#FFC800" />
             <Text style={styles.modalTitle}>Lesson Complete!</Text>
@@ -553,6 +566,7 @@ const LessonPlayerScreen: React.FC = () => {
           </View>
         </View>
       </Modal>
+      <ConfettiBurst visible={showFeedback && isStepCorrect && comboCount >= 2} />
     </SafeAreaView>
   );
 };
