@@ -87,11 +87,14 @@ def get_dynamodb_resource():
     """Return a boto3 DynamoDB resource configured for AWS or DynamoDB Local."""
     kwargs: dict = {
         "region_name": settings.aws_region,
-        "aws_access_key_id": settings.aws_access_key_id,
-        "aws_secret_access_key": settings.aws_secret_access_key,
     }
     if settings.dynamodb_endpoint_url:
         kwargs["endpoint_url"] = settings.dynamodb_endpoint_url
+        kwargs["aws_access_key_id"] = settings.aws_access_key_id
+        kwargs["aws_secret_access_key"] = settings.aws_secret_access_key
+    elif settings.aws_access_key_id != "local" and settings.aws_secret_access_key != "local":
+        kwargs["aws_access_key_id"] = settings.aws_access_key_id
+        kwargs["aws_secret_access_key"] = settings.aws_secret_access_key
     return boto3.resource("dynamodb", **kwargs)
 
 

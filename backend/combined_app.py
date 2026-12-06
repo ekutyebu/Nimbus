@@ -3,6 +3,7 @@ from __future__ import annotations
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from mangum import Mangum
 
 from shared.dynamodb import ensure_tables_exist
 from auth_service.main import app as auth_app
@@ -47,3 +48,6 @@ app.mount("/users", user_app)
 app.mount("/content", content_app)
 app.mount("/gamification", gamification_app)
 app.mount("/notifications", notification_app)
+
+# AWS Lambda entrypoint (API Gateway / Lambda Function URL)
+handler = Mangum(app, lifespan="on")
