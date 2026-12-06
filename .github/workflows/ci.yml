@@ -1,4 +1,4 @@
-name: Nimbus CI
+name: Nimbus CI/CD
 
 on:
   push:
@@ -12,6 +12,13 @@ on:
     branches:
       - main
       - master
+  workflow_dispatch:
+    inputs:
+      build_apk:
+        description: "Build a shareable Android preview APK via EAS Build"
+        required: false
+        default: "false"
+        type: boolean
 
 jobs:
   mobile-checks:
@@ -38,7 +45,7 @@ jobs:
         run: npx tsc --noEmit
 
       - name: Run Jest test suite
-        run: npm test -- --watchAll=false --ci
+        run: npm test -- --watchAll=false --ci --runInBand
 
   backend-checks:
     name: Python Microservices Pytest
@@ -61,3 +68,106 @@ jobs:
 
       - name: Run Pytest suite
         run: pytest -v
+
+  security-checks:
+    name: Security Gate (Secrets, npm audit & Bandit SAST)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check for committed AWS access keys or private keys
+        run: |
+          if git grep -nE "AKIA[0-9A-Z]{16}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----" -- ':!*.md' ':!.github/**'; then
+            echo "ERROR: Potential secret or AWS key detected in repository!"
+            exit 1
+          fi
+          echo "Secret scan passed."
+
+      - name: Setup Node.js for npm audit
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Run npm production dependency security audit
+        run: npm audit --omit=dev --audit-level=critical
+
+      - name: Setup Python for Bandit SAST
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run Bandit security scan on backend
+        run: |
+          pip install bandit
+          bandit -r backend -x backend/tests -ll
+
+  cd-ota-update:
+    name: Auto-Deploy OTA Update (EAS Update)
+    needs: [mobile-checks, backend-checks, security-checks]
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Setup Expo & EAS CLI
+        if: env.EXPO_TOKEN != ''
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Publish Over-The-Air Update to production channel
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "EXPO_TOKEN secret is not set yet. Skipping EAS Update until EXPO_TOKEN is added in GitHub Secrets."
+            exit 0
+          fi
+          npx eas-cli update --branch production --message "Auto OTA from ${{ github.sha }}" --non-interactive
+
+  cd-android-preview-build:
+    name: Build Shareable Android APK (Manual Dispatch)
+    needs: [mobile-checks, backend-checks, security-checks]
+    if: github.event_name == 'workflow_dispatch' && inputs.build_apk == true
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Setup Expo & EAS CLI
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Build Android Preview APK
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: npx eas-cli build --platform android --profile preview --non-interactive

@@ -2,6 +2,14 @@
 
 All notable changes to **Nimbus** are documented in this file.
 
+## [Unreleased] - CI/CD Security Gate & Automatic EAS OTA Updates (`feat/cicd-security-and-ota`)
+
+### Added
+- `.github/workflows/ci.yml`: Added `security-checks` job (AWS/private key secret scan, `npm audit --omit=dev --audit-level=critical`, and Python `bandit` SAST) plus `cd-ota-update` (automatic `eas update` to `production` on `master` after all tests & security checks pass) and `cd-android-preview-build` (manual shareable APK build).
+
+### Changed
+- `eas.json`: Configured `development`, `preview` (shareable Android APK), and `production` EAS Update channels.
+
 ## [Unreleased] - Multi-Tier Achievement Badges & AWS Placement Quiz (`feat/duolingo-badges-and-onboarding`)
 
 ### Added
