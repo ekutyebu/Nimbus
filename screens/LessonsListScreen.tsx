@@ -132,7 +132,45 @@ const LessonsListScreen: React.FC = () => {
             Review mistakes, take AWS mock exams, or drill specific services.
           </Text>
 
-          {/* Duolingo Practice Hub Quick Cards */}
+          {/* Featured Duolingo Birdbrain Smart Review Hero Card */}
+          {(() => {
+            const due = getDueReviewLessons(lessons, progress, reviewSchedule);
+            const target = due[0] || lessons[0];
+            return (
+              <TouchableOpacity
+                onPress={() =>
+                  target &&
+                  navigation.navigate("LessonPlayer", {
+                    lessonId: target.lessonId,
+                    practiceMode: true,
+                  })
+                }
+                style={[
+                  styles.heroReviewCard,
+                  { backgroundColor: colors.card, borderColor: "#FF9900" },
+                ]}
+              >
+                <View style={[styles.heroIconCircle, { backgroundColor: "rgba(255, 153, 0, 0.16)" }]}>
+                  <Ionicons name="sparkles" size={26} color="#FF9900" />
+                </View>
+                <View style={styles.heroTextWrap}>
+                  <Text style={[styles.heroTitle, { color: colors.text }]}>
+                    Smart Review {due.length > 0 ? `(${due.length} due)` : ""}
+                  </Text>
+                  <Text style={[styles.heroSub, { color: colors.textSecondary }]}>
+                    {due.length > 0
+                      ? "AWS Birdbrain spaced-repetition queue ready"
+                      : "Practice your weakest AWS concepts anytime"}
+                  </Text>
+                </View>
+                <View style={styles.heroCtaPill}>
+                  <Text style={styles.heroCtaText}>START</Text>
+                </View>
+              </TouchableOpacity>
+            );
+          })()}
+
+          {/* Symmetric 2x3 (or 3x2 on wide) Practice Modes Grid */}
           <View style={[styles.hubGrid, isWide && styles.hubGridWide]}>
             <TouchableOpacity
               onPress={() => {
@@ -148,15 +186,86 @@ const LessonsListScreen: React.FC = () => {
                   });
                 }
               }}
-              style={[styles.hubCard, { backgroundColor: colors.card, borderColor: "#FF4B4B" }]}
+              style={[
+                styles.hubCard,
+                isWide && styles.hubCardWide,
+                { backgroundColor: colors.card, borderColor: "#FF4B4B" },
+              ]}
             >
-              <Ionicons name="refresh-circle" size={28} color="#FF4B4B" />
-              <Text style={[styles.hubCardTitle, { color: colors.text }]}>
-                Mistakes ({mistakes.length})
-              </Text>
-              <Text style={[styles.hubCardSub, { color: colors.textSecondary }]}>
-                {mistakes.length > 0 ? "Fix to earn +1 Heart" : "All caught up!"}
-              </Text>
+              <View style={[styles.hubIconCircle, { backgroundColor: "rgba(255, 75, 75, 0.14)" }]}>
+                <Ionicons name="refresh-circle" size={24} color="#FF4B4B" />
+              </View>
+              <View style={styles.hubCardText}>
+                <Text style={[styles.hubCardTitle, { color: colors.text }]} numberOfLines={1}>
+                  Mistakes ({mistakes.length})
+                </Text>
+                <Text style={[styles.hubCardSub, { color: colors.textSecondary }]} numberOfLines={1}>
+                  {mistakes.length > 0 ? "Fix for +1 Heart" : "All caught up!"}
+                </Text>
+              </View>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => navigation.navigate("StoryAudio", { mode: "story" })}
+              style={[
+                styles.hubCard,
+                isWide && styles.hubCardWide,
+                { backgroundColor: colors.card, borderColor: "#58CC02" },
+              ]}
+            >
+              <View style={[styles.hubIconCircle, { backgroundColor: "rgba(88, 204, 2, 0.14)" }]}>
+                <Ionicons name="chatbubbles" size={22} color="#58CC02" />
+              </View>
+              <View style={styles.hubCardText}>
+                <Text style={[styles.hubCardTitle, { color: colors.text }]} numberOfLines={1}>
+                  AWS Stories
+                </Text>
+                <Text style={[styles.hubCardSub, { color: colors.textSecondary }]} numberOfLines={1}>
+                  Interactive dialogues
+                </Text>
+              </View>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => navigation.navigate("StoryAudio", { mode: "audio" })}
+              style={[
+                styles.hubCard,
+                isWide && styles.hubCardWide,
+                { backgroundColor: colors.card, borderColor: "#1CB0F6" },
+              ]}
+            >
+              <View style={[styles.hubIconCircle, { backgroundColor: "rgba(28, 176, 246, 0.14)" }]}>
+                <Ionicons name="radio" size={22} color="#1CB0F6" />
+              </View>
+              <View style={styles.hubCardText}>
+                <Text style={[styles.hubCardTitle, { color: colors.text }]} numberOfLines={1}>
+                  Cloud Radio
+                </Text>
+                <Text style={[styles.hubCardSub, { color: colors.textSecondary }]} numberOfLines={1}>
+                  TTS audio briefings
+                </Text>
+              </View>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => navigation.navigate("StoryAudio", { mode: "roleplay" })}
+              style={[
+                styles.hubCard,
+                isWide && styles.hubCardWide,
+                { backgroundColor: colors.card, borderColor: "#CE82FF" },
+              ]}
+            >
+              <View style={[styles.hubIconCircle, { backgroundColor: "rgba(206, 130, 255, 0.14)" }]}>
+                <Ionicons name="alert-circle" size={22} color="#CE82FF" />
+              </View>
+              <View style={styles.hubCardText}>
+                <Text style={[styles.hubCardTitle, { color: colors.text }]} numberOfLines={1}>
+                  SEV-1 Pager
+                </Text>
+                <Text style={[styles.hubCardSub, { color: colors.textSecondary }]} numberOfLines={1}>
+                  Incident roleplay
+                </Text>
+              </View>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -166,85 +275,47 @@ const LessonsListScreen: React.FC = () => {
                   title: `${activePathLabel} Exam`,
                 })
               }
-              style={[styles.hubCard, { backgroundColor: colors.card, borderColor: "#FF9900" }]}
+              style={[
+                styles.hubCard,
+                isWide && styles.hubCardWide,
+                { backgroundColor: colors.card, borderColor: "#FF9900" },
+              ]}
             >
-              <Ionicons name="ribbon" size={28} color="#FF9900" />
-              <Text style={[styles.hubCardTitle, { color: colors.text }]}>Mock Exam</Text>
-              <Text style={[styles.hubCardSub, { color: colors.textSecondary }]}>
-                Timed 10-Q AWS test
-              </Text>
+              <View style={[styles.hubIconCircle, { backgroundColor: "rgba(255, 153, 0, 0.14)" }]}>
+                <Ionicons name="ribbon" size={22} color="#FF9900" />
+              </View>
+              <View style={styles.hubCardText}>
+                <Text style={[styles.hubCardTitle, { color: colors.text }]} numberOfLines={1}>
+                  Mock Exam
+                </Text>
+                <Text style={[styles.hubCardSub, { color: colors.textSecondary }]} numberOfLines={1}>
+                  Timed 10-Q AWS test
+                </Text>
+              </View>
             </TouchableOpacity>
 
             <TouchableOpacity
               onPress={() =>
                 navigation.navigate("Adventure", { adventureId: "s3_adventure_1" })
               }
-              style={[styles.hubCard, { backgroundColor: colors.card, borderColor: "#0073BB" }]}
+              style={[
+                styles.hubCard,
+                isWide && styles.hubCardWide,
+                { backgroundColor: colors.card, borderColor: "#0073BB" },
+              ]}
             >
-              <Ionicons name="cube" size={28} color="#0073BB" />
-              <Text style={[styles.hubCardTitle, { color: colors.text }]}>Sandbox Lab</Text>
-              <Text style={[styles.hubCardSub, { color: colors.textSecondary }]}>
-                Verify in LocalStack
-              </Text>
+              <View style={[styles.hubIconCircle, { backgroundColor: "rgba(0, 115, 187, 0.14)" }]}>
+                <Ionicons name="cube" size={22} color="#0073BB" />
+              </View>
+              <View style={styles.hubCardText}>
+                <Text style={[styles.hubCardTitle, { color: colors.text }]} numberOfLines={1}>
+                  Sandbox Lab
+                </Text>
+                <Text style={[styles.hubCardSub, { color: colors.textSecondary }]} numberOfLines={1}>
+                  Verify in LocalStack
+                </Text>
+              </View>
             </TouchableOpacity>
-
-            <TouchableOpacity
-              onPress={() => navigation.navigate("StoryAudio", { mode: "story" })}
-              style={[styles.hubCard, { backgroundColor: colors.card, borderColor: "#58CC02" }]}
-            >
-              <Ionicons name="chatbubbles" size={28} color="#58CC02" />
-              <Text style={[styles.hubCardTitle, { color: colors.text }]}>AWS Stories</Text>
-              <Text style={[styles.hubCardSub, { color: colors.textSecondary }]}>
-                Interactive dialogues
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              onPress={() => navigation.navigate("StoryAudio", { mode: "audio" })}
-              style={[styles.hubCard, { backgroundColor: colors.card, borderColor: "#1CB0F6" }]}
-            >
-              <Ionicons name="radio" size={28} color="#1CB0F6" />
-              <Text style={[styles.hubCardTitle, { color: colors.text }]}>Cloud Radio</Text>
-              <Text style={[styles.hubCardSub, { color: colors.textSecondary }]}>
-                TTS audio briefings
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              onPress={() => navigation.navigate("StoryAudio", { mode: "roleplay" })}
-              style={[styles.hubCard, { backgroundColor: colors.card, borderColor: "#CE82FF" }]}
-            >
-              <Ionicons name="alert-circle" size={28} color="#CE82FF" />
-              <Text style={[styles.hubCardTitle, { color: colors.text }]}>SEV-1 Pager</Text>
-              <Text style={[styles.hubCardSub, { color: colors.textSecondary }]}>
-                Incident roleplay
-              </Text>
-            </TouchableOpacity>
-
-            {(() => {
-              const due = getDueReviewLessons(lessons, progress, reviewSchedule);
-              const target = due[0] || lessons[0];
-              return (
-                <TouchableOpacity
-                  onPress={() =>
-                    target &&
-                    navigation.navigate("LessonPlayer", {
-                      lessonId: target.lessonId,
-                      practiceMode: true,
-                    })
-                  }
-                  style={[styles.hubCard, { backgroundColor: colors.card, borderColor: "#FF9900" }]}
-                >
-                  <Ionicons name="sparkles" size={28} color="#FF9900" />
-                  <Text style={[styles.hubCardTitle, { color: colors.text }]}>
-                    Smart Review ({due.length})
-                  </Text>
-                  <Text style={[styles.hubCardSub, { color: colors.textSecondary }]}>
-                    {due.length > 0 ? "Birdbrain spaced rep" : "Practice any skill"}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })()}
           </View>
 
           {/* Catalog Header + Path/List Toggle */}
@@ -353,19 +424,84 @@ const styles = StyleSheet.create({
   pageContainer: { width: "100%", maxWidth: 820 },
   headerTitle: { fontSize: 26, fontWeight: "800", marginBottom: 4 },
   headerSubtitle: { fontSize: 13, marginBottom: 16 },
-  hubGrid: { flexDirection: "row", gap: 10, marginBottom: 22 },
-  hubGridWide: { gap: 14 },
-  hubCard: {
+  heroReviewCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderRadius: 18,
+    padding: 14,
+    borderWidth: 2,
+    borderBottomWidth: 4,
+    marginBottom: 14,
+    gap: 12,
+  },
+  heroIconCircle: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  heroTextWrap: {
     flex: 1,
+  },
+  heroTitle: {
+    fontSize: 16,
+    fontWeight: "800",
+    marginBottom: 2,
+  },
+  heroSub: {
+    fontSize: 12,
+    fontWeight: "500",
+  },
+  heroCtaPill: {
+    backgroundColor: "#FF9900",
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 12,
+  },
+  heroCtaText: {
+    color: "#111A24",
+    fontSize: 12,
+    fontWeight: "900",
+    letterSpacing: 0.5,
+  },
+  hubGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    rowGap: 10,
+    columnGap: 10,
+    marginBottom: 22,
+  },
+  hubGridWide: {
+    rowGap: 12,
+    columnGap: 12,
+  },
+  hubCard: {
+    width: "48%",
+    flexDirection: "row",
+    alignItems: "center",
     borderRadius: 16,
     padding: 12,
     borderWidth: 1.5,
     borderBottomWidth: 4,
-    alignItems: "center",
-    gap: 4,
+    gap: 10,
   },
-  hubCardTitle: { fontSize: 13, fontWeight: "800", textAlign: "center" },
-  hubCardSub: { fontSize: 11, textAlign: "center" },
+  hubCardWide: {
+    width: "31.8%",
+  },
+  hubIconCircle: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  hubCardText: {
+    flex: 1,
+  },
+  hubCardTitle: { fontSize: 13.5, fontWeight: "800" },
+  hubCardSub: { fontSize: 11, marginTop: 1 },
   catalogHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
