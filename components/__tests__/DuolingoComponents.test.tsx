@@ -55,6 +55,7 @@ import DailyQuestsCard from "../DailyQuestsCard";
 import FriendQuestCard from "../FriendQuestCard";
 import LearningPathMap from "../LearningPathMap";
 import { calculateLessonGems } from "../../contexts/LessonContext";
+import { AWS_SCENARIOS, getScenarioById, getScenariosByMode } from "../../data/storiesAndAudio";
 import { Lesson } from "../../types/lesson";
 
 describe("Duolingo UI Components", () => {
@@ -197,5 +198,20 @@ describe("Duolingo UI Components", () => {
     expect(calculateLessonGems(0)).toBe(10);
     expect(calculateLessonGems(80)).toBe(20);
     expect(calculateLessonGems(100)).toBe(35);
+  });
+
+  it("AWS_SCENARIOS provides story, audio, and roleplay scenarios with valid questions", () => {
+    expect(getScenariosByMode("story").length).toBeGreaterThanOrEqual(2);
+    expect(getScenariosByMode("audio").length).toBeGreaterThanOrEqual(2);
+    expect(getScenariosByMode("roleplay").length).toBeGreaterThanOrEqual(2);
+    expect(getScenarioById("story_s3_leak")?.turns.length).toBeGreaterThanOrEqual(4);
+    for (const s of AWS_SCENARIOS) {
+      for (const t of s.turns) {
+        if (t.question) {
+          expect(t.question.correctIndex).toBeGreaterThanOrEqual(0);
+          expect(t.question.correctIndex).toBeLessThan(t.question.options.length);
+        }
+      }
+    }
   });
 });
