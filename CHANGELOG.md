@@ -2,6 +2,11 @@
 
 All notable changes to **Nimbus** are documented in this file.
 
+## [Unreleased] - Practice Hub UI Grid & Smart Review Hero (`fix/practice-hub-ui`)
+
+### Fixed
+- `screens/LessonsListScreen.tsx`: Fixed Practice Hub card squishing by replacing the single-row `flex: 1` layout with a full-width **Smart Review** hero card and a responsive 2-column (3-column on wide screens) wrapped grid of horizontal practice mode cards.
+
 ## [Unreleased] - Multi-Tier Achievement Badges & AWS Placement Quiz (`feat/duolingo-badges-and-onboarding`)
 
 ### Added
