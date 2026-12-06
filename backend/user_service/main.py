@@ -17,7 +17,18 @@ class UpdateUserRequest(BaseModel):
     selectedService: str | None = None
     dailyGoal: int | None = None
     notificationsEnabled: bool | None = None
+    soundEnabled: bool | None = None
     hearts: int | None = None
+    lastHeartLostAt: str | None = None
+    xp: int | None = None
+    gems: int | None = None
+    dailyXP: int | None = None
+    level: int | None = None
+    streakDays: int | None = None
+    lastActiveDate: str | None = None
+    boosters: dict[str, int] | None = None
+    badges: list[dict[str, Any]] | None = None
+    adventuresCompleted: list[str] | None = None
 
 
 @app.get("/health")
