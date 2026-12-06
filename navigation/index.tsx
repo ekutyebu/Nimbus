@@ -25,6 +25,7 @@ import ChangeLearningPathScreen from "../screens/ChangeLearningPathScreen";
 import BadgesScreen from "../screens/BadgesScreen";
 import BadgeDetailsScreen from "../screens/BadgeDetailsScreen";
 import StoryAudioScreen from "../screens/StoryAudioScreen";
+import PlacementQuizScreen from "../screens/PlacementQuizScreen";
 import { useUser } from "../contexts/UserContext";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -75,6 +76,7 @@ const AppNavigator = () => {
           <Stack.Screen name="Badges" component={BadgesScreen} options={{ headerShown: false }} />
           <Stack.Screen name="BadgeDetails" component={BadgeDetailsScreen} options={{ headerShown: false }} />
           <Stack.Screen name="StoryAudio" component={StoryAudioScreen} options={{ headerShown: false }} />
+          <Stack.Screen name="PlacementQuiz" component={PlacementQuizScreen} options={{ headerShown: false }} />
         </Stack.Navigator>
       )}
     </NavigationContainer>
