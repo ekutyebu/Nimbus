@@ -2,6 +2,17 @@
 
 All notable changes to **Nimbus** are documented in this file.
 
+## [Unreleased] - Online Cloud Backend, Auto-Sync Queue & Real Data Only (`feat/online-sync-and-real-data`)
+
+### Added
+- `backend/combined_app.py`: Single combined FastAPI entrypoint mounting `/auth`, `/users`, `/content`, `/gamification`, and `/notifications` with automatic DynamoDB table initialization for free single-service cloud hosting (Render/Koyeb).
+- `services/syncQueue.ts` & `services/__tests__/syncQueue.test.ts`: Added persistent offline-to-online sync queue with `user_patch` coalescing and automatic flush on network reconnect / app foreground.
+
+### Changed
+- `backend/user_service/main.py`: Expanded `UpdateUserRequest` to persist `xp`, `gems`, `dailyXP`, `level`, `streakDays`, `boosters`, `badges`, `soundEnabled`, and `lastHeartLostAt`.
+- `services/api.ts`, `contexts/UserContext.tsx`, & `contexts/SocialContext.tsx`: Wired auto-sync queue, remote profile refresh on reconnect/foreground, and remote friends sync.
+- `contexts/LeaderboardContext.tsx` & `screens/QuestsScreen.tsx`: Removed `getMockLeaderboardData` and hardcoded Friend Quest bot fallback so the app uses real database data only.
+
 ## [Unreleased] - Practice Hub UI Grid & Smart Review Hero (`fix/practice-hub-ui`)
 
 ### Fixed

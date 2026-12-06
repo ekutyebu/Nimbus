@@ -15,6 +15,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useUser } from "../contexts/UserContext";
 import { useLesson } from "../contexts/LessonContext";
 import { useTheme } from "../contexts/ThemeContext";
+import { useLeaderboard } from "../contexts/LeaderboardContext";
 import { getJobRoleById } from "../data/jobRoles";
 import TopResourceBar from "../components/TopResourceBar";
 import AdventureCard from "../components/AdventureCard";
@@ -55,6 +56,7 @@ const QuestsScreen: React.FC = () => {
   const navigation = useNavigation<any>();
   const { user, updateUser, addXP, addGems } = useUser();
   const { progress } = useLesson();
+  const { leaderboardData } = useLeaderboard();
   const { theme, colors } = useTheme();
   const isDark = theme === "dark";
 
@@ -174,13 +176,22 @@ const QuestsScreen: React.FC = () => {
     }
   };
 
+  const realPeer = leaderboardData?.entries?.find((e) => e.userId !== user?.userId);
+  const partnerName = realPeer ? realPeer.name : "Solo Quest (Invite a Friend)";
+  const partnerLessons = realPeer ? Math.min(5, Math.floor((realPeer.xpEarned || 0) / 50)) : 0;
+
   const handleNudgeFriend = async () => {
     setFriendNudged(true);
     await AsyncStorage.setItem(
       getWeekKey(),
       JSON.stringify({ claimed: friendQuestClaimed, nudged: true })
     ).catch(() => {});
-    showFeedback("Nudged Alex Rivera! Your squad is one step closer to +50 💎.", true);
+    showFeedback(
+      realPeer
+        ? `Nudged ${realPeer.name}! Your squad is one step closer to +50 💎.`
+        : "Keep completing lessons to finish your weekly quest!",
+      true
+    );
   };
 
   const handleClaimFriendQuest = async () => {
@@ -400,6 +411,8 @@ const QuestsScreen: React.FC = () => {
 
               {/* Weekly Friend Quest */}
               <FriendQuestCard
+                partnerName={partnerName}
+                partnerLessons={partnerLessons}
                 userLessons={lessonsCompleted}
                 nudged={friendNudged}
                 claimed={friendQuestClaimed}
