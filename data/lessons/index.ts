@@ -14,6 +14,14 @@ import { ecrLessons } from "./by-service/ecr";
 import { vpcLessons } from "./by-service/vpc";
 import { iamLessons } from "./by-service/iam";
 import { sagemakerLessons } from "./by-service/sagemaker";
+import { rdsLessons } from "./by-service/rds";
+import { route53Lessons } from "./by-service/route53";
+import { apigatewayLessons } from "./by-service/apigateway";
+import { sqsSnsLessons } from "./by-service/sqs_sns";
+import { ecsEksLessons } from "./by-service/ecs_eks";
+import { kmsLessons } from "./by-service/kms";
+import { cloudwatchLessons } from "./by-service/cloudwatch";
+import { iacLessons } from "./by-service/iac";
 
 // Aggregate all lessons
 export const lessons: Lesson[] = [
@@ -28,6 +36,14 @@ export const lessons: Lesson[] = [
   ...vpcLessons,
   ...iamLessons,
   ...sagemakerLessons,
+  ...rdsLessons,
+  ...route53Lessons,
+  ...apigatewayLessons,
+  ...sqsSnsLessons,
+  ...ecsEksLessons,
+  ...kmsLessons,
+  ...cloudwatchLessons,
+  ...iacLessons,
 ];
 
 // Helper function to get lessons by service
