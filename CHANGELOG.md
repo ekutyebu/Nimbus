@@ -2,6 +2,17 @@
 
 All notable changes to **Nimbus** are documented in this file.
 
+## [Unreleased] - AWS Curriculum Expansion & Birdbrain Spaced Repetition (`feat/aws-curriculum-and-birdbrain`)
+
+### Added
+- `data/lessons/by-service/{rds,route53,apigateway,sqs_sns,ecs_eks,kms,cloudwatch,iac}.ts`: Added 24 new AWS lessons across 8 core services with `examDomains` tags (`CLF-C02`, `SAA-C03`, `DVA-C02`, `SOA-C02`) and official AWS docs links.
+- `types/lesson.ts` & `screens/LessonPlayerScreen.tsx`: Added `iam_bug_hunt` (JSON policy security flaw detection) and `architecture_builder` (ordered request-flow assembly) interactive exercise types.
+- `utils/birdbrain.ts` & `utils/__tests__/birdbrain.test.ts`: Added SM-2-inspired adaptive spaced repetition scheduler ("AWS Birdbrain") integrated into `LessonContext` and Practice Hub's **Smart Review** card.
+
+### Changed
+- `data/lessons/index.ts` & `screens/SelectServiceScreen.tsx`: Registered all 8 new AWS service tracks.
+- `data/__tests__/contentIntegrity.test.ts`: Added validation for `iam_bug_hunt` and `architecture_builder` steps across all lessons.
+
 ## [Unreleased] - Duolingo Stories, Cloud Radio TTS & SEV-1 Roleplay (`feat/duolingo-stories-and-audio-scenarios`)
 
 ### Added

@@ -10,7 +10,11 @@ export type LessonContentType =
   | "code"
   | "diagram"
   | "match_pairs"
-  | "cli_builder";
+  | "cli_builder"
+  | "iam_bug_hunt"
+  | "architecture_builder";
+
+export type AwsExamDomain = "CLF-C02" | "SAA-C03" | "DVA-C02" | "SOA-C02";
 
 export interface MatchPair {
   left: string;
@@ -43,6 +47,7 @@ export interface Lesson {
   isAdventure: boolean;
   prerequisiteLessons?: string[];
   sourceUrl?: string;
+  examDomains?: AwsExamDomain[];
 }
 
 export interface LessonProgress {

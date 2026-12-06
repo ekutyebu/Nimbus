@@ -17,13 +17,13 @@ describe("AWS Curriculum Content Integrity", () => {
       expect(lesson.content.length).toBeGreaterThan(0);
 
       for (const item of lesson.content) {
-        if (item.type === "quiz") {
+        if (item.type === "quiz" || item.type === "iam_bug_hunt") {
           expect(item.question).toBeTruthy();
           expect(Array.isArray(item.options)).toBe(true);
           expect(item.options!.length).toBeGreaterThanOrEqual(2);
           expect(item.options).toContain(item.correctAnswer);
         }
-        if (item.type === "cli_builder") {
+        if (item.type === "cli_builder" || item.type === "architecture_builder") {
           expect(Array.isArray(item.tokens)).toBe(true);
           expect(item.tokens!.length).toBeGreaterThan(0);
           expect(Array.isArray(item.expectedTokens)).toBe(true);

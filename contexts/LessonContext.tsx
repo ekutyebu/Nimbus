@@ -4,6 +4,7 @@ import { LessonProgress } from "../types/lesson";
 import { useUser } from "./UserContext";
 import { validateAndUpdateStreak } from "../utils/streakUtils";
 import { syncLessonCompletion, recordMistakeRemote, resolveMistakeRemote } from "../services/api";
+import { computeNextReview, ReviewState } from "../utils/birdbrain";
 
 export interface MistakeRecord {
   lessonId: string;
@@ -16,6 +17,7 @@ export interface MistakeRecord {
 type LessonContextType = {
   progress: Record<string, LessonProgress>;
   mistakes: MistakeRecord[];
+  reviewSchedule: Record<string, ReviewState>;
   loading: boolean;
   completeLesson: (lessonId: string, score: number) => Promise<number>;
   isLessonCompleted: (lessonId: string) => boolean;
@@ -28,6 +30,7 @@ const LessonContext = createContext<LessonContextType | undefined>(undefined);
 
 const LESSON_PROGRESS_KEY = "@nimbus_lesson_progress";
 const MISTAKES_STORAGE_KEY = "@nimbus_mistakes";
+const BIRDBRAIN_STORAGE_KEY = "@nimbus_birdbrain_v1";
 
 export const calculateLessonGems = (score: number): number => {
   const safeScore = Math.max(0, Math.min(100, score));
@@ -39,6 +42,7 @@ export const calculateLessonGems = (score: number): number => {
 export const LessonProvider = ({ children }: { children: ReactNode }) => {
   const [progress, setProgress] = useState<Record<string, LessonProgress>>({});
   const [mistakes, setMistakes] = useState<MistakeRecord[]>([]);
+  const [reviewSchedule, setReviewSchedule] = useState<Record<string, ReviewState>>({});
   const [loading, setLoading] = useState(true);
   const { user, addXP, updateUser } = useUser();
 
@@ -48,15 +52,19 @@ export const LessonProvider = ({ children }: { children: ReactNode }) => {
 
   const loadProgress = async () => {
     try {
-      const [data, mistakesRaw] = await Promise.all([
+      const [data, mistakesRaw, birdbrainRaw] = await Promise.all([
         AsyncStorage.getItem(LESSON_PROGRESS_KEY),
         AsyncStorage.getItem(MISTAKES_STORAGE_KEY),
+        AsyncStorage.getItem(BIRDBRAIN_STORAGE_KEY),
       ]);
       if (data) {
         setProgress(JSON.parse(data));
       }
       if (mistakesRaw) {
         setMistakes(JSON.parse(mistakesRaw));
+      }
+      if (birdbrainRaw) {
+        setReviewSchedule(JSON.parse(birdbrainRaw));
       }
     } catch (error) {
       console.error("Failed to load lesson progress:", error);
@@ -134,6 +142,11 @@ export const LessonProvider = ({ children }: { children: ReactNode }) => {
     };
 
     await saveProgress(newProgress);
+
+    const nextReview = computeNextReview(lessonId, score, reviewSchedule[lessonId]);
+    const nextSchedule = { ...reviewSchedule, [lessonId]: nextReview };
+    setReviewSchedule(nextSchedule);
+    await AsyncStorage.setItem(BIRDBRAIN_STORAGE_KEY, JSON.stringify(nextSchedule)).catch(() => {});
     
     // Calculate new XP and level
     const newXP = user.xp + xpEarned;
@@ -240,6 +253,7 @@ export const LessonProvider = ({ children }: { children: ReactNode }) => {
       value={{
         progress,
         mistakes,
+        reviewSchedule,
         loading,
         completeLesson,
         isLessonCompleted,

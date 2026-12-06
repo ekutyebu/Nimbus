@@ -79,12 +79,21 @@ const LessonPlayerScreen: React.FC = () => {
   const progress = (currentStep + 1) / totalSteps;
   const isInteractive =
     currentContent.type === "quiz" ||
+    currentContent.type === "iam_bug_hunt" ||
     currentContent.type === "match_pairs" ||
-    currentContent.type === "cli_builder";
+    currentContent.type === "cli_builder" ||
+    currentContent.type === "architecture_builder";
 
   const canCheck = (() => {
-    if (currentContent.type === "quiz") return selectedOption !== null;
-    if (currentContent.type === "cli_builder") return selectedTokens.length > 0;
+    if (currentContent.type === "quiz" || currentContent.type === "iam_bug_hunt") {
+      return selectedOption !== null;
+    }
+    if (
+      currentContent.type === "cli_builder" ||
+      currentContent.type === "architecture_builder"
+    ) {
+      return selectedTokens.length > 0;
+    }
     if (currentContent.type === "match_pairs") {
       return (
         Object.keys(matchedPairs).length === (currentContent.pairs?.length ?? 0)
@@ -112,9 +121,12 @@ const LessonPlayerScreen: React.FC = () => {
     if (showFeedback) return;
 
     let correct = false;
-    if (currentContent.type === "quiz") {
+    if (currentContent.type === "quiz" || currentContent.type === "iam_bug_hunt") {
       correct = selectedOption === currentContent.correctAnswer;
-    } else if (currentContent.type === "cli_builder") {
+    } else if (
+      currentContent.type === "cli_builder" ||
+      currentContent.type === "architecture_builder"
+    ) {
       const expected = (currentContent.expectedTokens || []).join(" ");
       correct = selectedTokens.join(" ") === expected;
     } else if (currentContent.type === "match_pairs") {
@@ -168,8 +180,10 @@ const LessonPlayerScreen: React.FC = () => {
         lesson.content.filter(
           (c) =>
             c.type === "quiz" ||
+            c.type === "iam_bug_hunt" ||
             c.type === "match_pairs" ||
-            c.type === "cli_builder"
+            c.type === "cli_builder" ||
+            c.type === "architecture_builder"
         ).length || 1;
       const score = Math.min(
         100,
@@ -197,9 +211,14 @@ const LessonPlayerScreen: React.FC = () => {
   };
 
   const getCorrectDisplay = () => {
-    if (currentContent.type === "quiz") return currentContent.correctAnswer;
+    if (currentContent.type === "quiz" || currentContent.type === "iam_bug_hunt") {
+      return currentContent.correctAnswer;
+    }
     if (currentContent.type === "cli_builder") {
       return (currentContent.expectedTokens || []).join(" ");
+    }
+    if (currentContent.type === "architecture_builder") {
+      return (currentContent.expectedTokens || []).join(" → ");
     }
     return undefined;
   };
@@ -274,17 +293,29 @@ const LessonPlayerScreen: React.FC = () => {
           </View>
         )}
 
-        {/* Quiz Block */}
-        {currentContent.type === "quiz" && (
+        {/* Quiz / IAM Bug-Hunt Block */}
+        {(currentContent.type === "quiz" || currentContent.type === "iam_bug_hunt") && (
           <View
             style={[
               styles.quizContainer,
               { backgroundColor: colors.card, borderColor: colors.border },
             ]}
           >
-            <Text style={[styles.taskKicker, { color: "#1CB0F6" }]}>
-              SELECT THE CORRECT ANSWER
+            <Text
+              style={[
+                styles.taskKicker,
+                { color: currentContent.type === "iam_bug_hunt" ? "#FF4B4B" : "#1CB0F6" },
+              ]}
+            >
+              {currentContent.type === "iam_bug_hunt"
+                ? "IAM POLICY BUG-HUNT"
+                : "SELECT THE CORRECT ANSWER"}
             </Text>
+            {currentContent.type === "iam_bug_hunt" && typeof currentContent.code === "string" && (
+              <View style={[styles.codeBlock, { marginBottom: 12 }]}>
+                <Text style={styles.codeText}>{currentContent.code}</Text>
+              </View>
+            )}
             <View style={{ marginBottom: 14 }}>
               <NimbusMascot
                 message={currentContent.question || "Choose the best AWS answer:"}
@@ -367,11 +398,15 @@ const LessonPlayerScreen: React.FC = () => {
           </View>
         )}
 
-        {/* CLI / Policy Builder Block */}
-        {currentContent.type === "cli_builder" && (
+        {/* CLI / Architecture Builder Block */}
+        {(currentContent.type === "cli_builder" ||
+          currentContent.type === "architecture_builder") && (
           <View style={styles.quizContainer}>
             <Text style={styles.quizTitle}>
-              {currentContent.question || "Build the AWS command:"}
+              {currentContent.question ||
+                (currentContent.type === "architecture_builder"
+                  ? "Assemble the AWS architecture in flow order:"
+                  : "Build the AWS command:")}
             </Text>
             <View style={styles.tokenTray}>
               {selectedTokens.length === 0 ? (

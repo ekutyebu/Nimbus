@@ -13,6 +13,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { useUser } from "../contexts/UserContext";
 import { useLesson } from "../contexts/LessonContext";
+import { getDueReviewLessons } from "../utils/birdbrain";
 import { useTheme } from "../contexts/ThemeContext";
 import { getLessonsByRole, getLessonsByService, searchLessons, lessons as allLessons } from "../data/lessons/index";
 import { JOB_ROLES, CATEGORY_TAGS, CategoryTag, getJobRoleById } from "../data/jobRoles";
@@ -24,7 +25,7 @@ import TopResourceBar from "../components/TopResourceBar";
 const LessonsListScreen: React.FC = () => {
   const navigation = useNavigation<any>();
   const { user, loading } = useUser();
-  const { isLessonCompleted, mistakes } = useLesson();
+  const { progress, isLessonCompleted, mistakes, reviewSchedule } = useLesson();
   const { theme, colors } = useTheme();
   const { width } = useWindowDimensions();
   const isWide = width >= 720;
@@ -219,6 +220,31 @@ const LessonsListScreen: React.FC = () => {
                 Incident roleplay
               </Text>
             </TouchableOpacity>
+
+            {(() => {
+              const due = getDueReviewLessons(lessons, progress, reviewSchedule);
+              const target = due[0] || lessons[0];
+              return (
+                <TouchableOpacity
+                  onPress={() =>
+                    target &&
+                    navigation.navigate("LessonPlayer", {
+                      lessonId: target.lessonId,
+                      practiceMode: true,
+                    })
+                  }
+                  style={[styles.hubCard, { backgroundColor: colors.card, borderColor: "#FF9900" }]}
+                >
+                  <Ionicons name="sparkles" size={28} color="#FF9900" />
+                  <Text style={[styles.hubCardTitle, { color: colors.text }]}>
+                    Smart Review ({due.length})
+                  </Text>
+                  <Text style={[styles.hubCardSub, { color: colors.textSecondary }]}>
+                    {due.length > 0 ? "Birdbrain spaced rep" : "Practice any skill"}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })()}
           </View>
 
           {/* Catalog Header + Path/List Toggle */}

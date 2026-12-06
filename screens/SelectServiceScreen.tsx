@@ -49,6 +49,60 @@ const services = [
     description: "Build, train, and deploy machine learning models",
     icon: "🤖",
   },
+  {
+    id: "iam",
+    title: "AWS IAM",
+    description: "Identity, roles, policies, and least-privilege security",
+    icon: "🔐",
+  },
+  {
+    id: "vpc",
+    title: "Amazon VPC",
+    description: "Virtual private cloud networking, subnets, and security groups",
+    icon: "🌐",
+  },
+  {
+    id: "route53",
+    title: "Amazon Route 53",
+    description: "Scalable cloud DNS and traffic routing policies",
+    icon: "🧭",
+  },
+  {
+    id: "apigateway",
+    title: "Amazon API Gateway",
+    description: "Build, secure, and throttle REST, HTTP, and WebSocket APIs",
+    icon: "🚪",
+  },
+  {
+    id: "sqs_sns",
+    title: "Amazon SQS & SNS",
+    description: "Decoupled queues, pub/sub fan-out, and dead-letter queues",
+    icon: "📨",
+  },
+  {
+    id: "ecs_eks",
+    title: "Amazon ECS & EKS",
+    description: "Containers, Kubernetes, and serverless AWS Fargate",
+    icon: "📦",
+  },
+  {
+    id: "kms",
+    title: "AWS KMS",
+    description: "Cryptographic keys, envelope encryption, and key rotation",
+    icon: "🔑",
+  },
+  {
+    id: "cloudwatch",
+    title: "CloudWatch & CloudTrail",
+    description: "Metrics, alarms, API audit logging, and AWS Config",
+    icon: "📈",
+  },
+  {
+    id: "iac",
+    title: "CloudFormation & CDK",
+    description: "Declarative Infrastructure as Code and CI/CD stacks",
+    icon: "🏗️",
+  },
 ];
 
 interface Props {
