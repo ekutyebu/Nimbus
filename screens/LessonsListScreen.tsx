@@ -186,6 +186,39 @@ const LessonsListScreen: React.FC = () => {
                 Verify in LocalStack
               </Text>
             </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => navigation.navigate("StoryAudio", { mode: "story" })}
+              style={[styles.hubCard, { backgroundColor: colors.card, borderColor: "#58CC02" }]}
+            >
+              <Ionicons name="chatbubbles" size={28} color="#58CC02" />
+              <Text style={[styles.hubCardTitle, { color: colors.text }]}>AWS Stories</Text>
+              <Text style={[styles.hubCardSub, { color: colors.textSecondary }]}>
+                Interactive dialogues
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => navigation.navigate("StoryAudio", { mode: "audio" })}
+              style={[styles.hubCard, { backgroundColor: colors.card, borderColor: "#1CB0F6" }]}
+            >
+              <Ionicons name="radio" size={28} color="#1CB0F6" />
+              <Text style={[styles.hubCardTitle, { color: colors.text }]}>Cloud Radio</Text>
+              <Text style={[styles.hubCardSub, { color: colors.textSecondary }]}>
+                TTS audio briefings
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => navigation.navigate("StoryAudio", { mode: "roleplay" })}
+              style={[styles.hubCard, { backgroundColor: colors.card, borderColor: "#CE82FF" }]}
+            >
+              <Ionicons name="alert-circle" size={28} color="#CE82FF" />
+              <Text style={[styles.hubCardTitle, { color: colors.text }]}>SEV-1 Pager</Text>
+              <Text style={[styles.hubCardSub, { color: colors.textSecondary }]}>
+                Incident roleplay
+              </Text>
+            </TouchableOpacity>
           </View>
 
           {/* Catalog Header + Path/List Toggle */}

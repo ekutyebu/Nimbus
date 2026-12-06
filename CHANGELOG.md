@@ -2,6 +2,17 @@
 
 All notable changes to **Nimbus** are documented in this file.
 
+## [Unreleased] - Duolingo Stories, Cloud Radio TTS & SEV-1 Roleplay (`feat/duolingo-stories-and-audio-scenarios`)
+
+### Added
+- `data/storiesAndAudio.ts`: Added 6 interactive AWS Stories, Cloud Radio TTS briefings, and SEV-1 Incident-Response Roleplay scenarios with inline comprehension checks.
+- `utils/speechUtils.ts`: Added `expo-speech` + Web Speech API TTS wrapper with speed control (`1.0x`/`1.25x`) and safe fallback.
+- `screens/StoryAudioScreen.tsx`: Built interactive Duolingo Stories/Radio/Roleplay player with chat-bubble progression, TTS playback controls, inline questions, and XP/Gems rewards.
+
+### Changed
+- `navigation/types.ts` & `navigation/index.tsx`: Registered the `StoryAudio` stack route.
+- `screens/LessonsListScreen.tsx`: Added AWS Stories, Cloud Radio, and SEV-1 Pager quick-launch cards to Practice Hub.
+
 ## [Unreleased] - Duolingo Gems Economy & Weekly Friend Quests (`feat/duolingo-gems-and-friend-quests`)
 
 ### Added
