@@ -52,6 +52,15 @@ const CreateProfileStep2Screen: React.FC = () => {
     });
   };
 
+  const handleTakePlacementQuiz = async () => {
+    await updateUser({
+      avatarUrl: `avatar${selectedAvatar !== null ? selectedAvatar + 1 : 1}`,
+      dailyGoal: goal,
+      notificationsEnabled,
+    });
+    navigation.navigate("PlacementQuiz");
+  };
+
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: "#0D1B2A" }}>
       <ScrollView contentContainerStyle={{ padding: 16 }}>
@@ -163,6 +172,24 @@ const CreateProfileStep2Screen: React.FC = () => {
             value={notificationsEnabled}
           />
         </View>
+
+        {/* Placement Quiz Option */}
+        <TouchableOpacity
+          style={[
+            styles.button,
+            {
+              backgroundColor: "#1B263B",
+              borderWidth: 2,
+              borderColor: "#1CB0F6",
+              marginBottom: 10,
+            },
+          ]}
+          onPress={handleTakePlacementQuiz}
+        >
+          <Text style={[styles.buttonText, { color: "#1CB0F6" }]}>
+            Take 5-Question AWS Placement Quiz (+Bonus XP)
+          </Text>
+        </TouchableOpacity>
 
         {/* Continue Button */}
         <TouchableOpacity style={styles.button} onPress={handleBegin}>

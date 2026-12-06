@@ -30,4 +30,5 @@ export type RootStackParamList = {
   Badges: undefined;
   BadgeDetails: { badgeLevel: number };
   StoryAudio: { scenarioId?: string; mode?: "story" | "audio" | "roleplay" } | undefined;
+  PlacementQuiz: undefined;
 };

@@ -2,6 +2,16 @@
 
 All notable changes to **Nimbus** are documented in this file.
 
+## [Unreleased] - Multi-Tier Achievement Badges & AWS Placement Quiz (`feat/duolingo-badges-and-onboarding`)
+
+### Added
+- `utils/achievementTiers.ts` & `utils/__tests__/achievementTiers.test.ts`: Added 5 multi-tier upgradeable achievements (`Wildfire`, `Cloud Sage`, `AWS Scholar`, `Gem Collector`, `Cloud Architect`) progressing from **Bronze → Silver → Gold → Emerald → Obsidian**.
+- `screens/PlacementQuizScreen.tsx`: Added a 5-question AWS Placement Quiz during onboarding that calibrates starting tier and awards bonus XP and Gems.
+
+### Changed
+- `screens/BadgesScreen.tsx`: Added the Tiered Achievements progress section with star ratings, tier pills, and next-tier progress bars above the milestone badges list.
+- `screens/CreateProfileStep2Screen.tsx`, `navigation/types.ts`, & `navigation/index.tsx`: Registered `PlacementQuiz` and added the placement quiz launch option on the final onboarding step.
+
 ## [Unreleased] - AWS Curriculum Expansion & Birdbrain Spaced Repetition (`feat/aws-curriculum-and-birdbrain`)
 
 ### Added
