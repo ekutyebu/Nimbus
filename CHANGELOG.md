@@ -5,7 +5,9 @@ All notable changes to **Nimbus** are documented in this file.
 ## [Unreleased] - Exact Duolingo Path Design Parity (`feat/duo-exact-path-design`)
 
 ### Changed
-- `components/LearningPathMap.tsx`: Redesigned the learning path to match Duolingo's exact visual layout from `Duo_Walkthroug.mp4` — removed unit filter tabs, unit divider lines, and per-node text/dot clutter; added Duolingo's split Unit Header Banner with right-hand Guidebook icon compartment, 3D oval-circular nodes (`72×64`) with varied icons and `START` speech pointer, centered unit-colored `>>` Jump Here button below locked banners, and opposite-side unit character badges with 3-star mastery indicators.
+- `components/TopResourceBar.tsx` & `navigation/MainApp.tsx`: Added Duolingo's 4-item compact Home top bar (Avatar circle + Path Flag & decimal Mastery Score + Streak Flame + Hearts) and sky-blue active tab highlight (`#EBF7FF` / `#84D8FF`).
+- `screens/DashboardScreen.tsx`: Added pinned Sticky Unit Header Banner while scrolling, top-left floating `{streakDays} days` Streak Card, and smart `↓`/`↑` floating scroll-to-active button.
+- `components/LearningPathMap.tsx`: Redesigned the learning path to match Duolingo's exact visual layout from `Duo_Walkthroug.mp4` — removed unit filter tabs, unit divider lines, and per-node text/dot clutter; added Duolingo's split Unit Header Banner with right-hand Guidebook icon compartment, 3D oval-circular nodes (`72×64`) with varied icons, segmented outer ring + `START` speech pointer, centered unit-colored `>>` Jump Here button below locked banners, and opposite-side ground-shadow character badges with 3-star mastery indicators.
 
 ## [Unreleased] - Duolingo Walkthrough Phase 4: AWS Mastery Score & Guidebook (`feat/duo-score-and-guidebook`)
 

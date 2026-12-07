@@ -128,8 +128,8 @@ const MainApp: React.FC = () => {
                   style={[
                     styles.iconBox,
                     focused && {
-                      backgroundColor: "rgba(255, 153, 0, 0.16)",
-                      borderColor: awsHighlight,
+                      backgroundColor: "#EBF7FF",
+                      borderColor: "#84D8FF",
                       borderWidth: 2,
                     },
                   ]}
@@ -137,7 +137,7 @@ const MainApp: React.FC = () => {
                   <Ionicons
                     name={iconName}
                     size={23}
-                    color={focused ? awsHighlight : duoColor}
+                    color={focused ? "#1CB0F6" : duoColor}
                   />
                 </View>
               );

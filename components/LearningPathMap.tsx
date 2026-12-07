@@ -13,12 +13,25 @@ import { Lesson } from "../types/lesson";
 import { useTheme } from "../contexts/ThemeContext";
 import UnitGuidebookModal from "./UnitGuidebookModal";
 
+export interface UnitSummary {
+  unitIndex: number;
+  service: string;
+  lessons: Lesson[];
+  docsUrl?: string;
+  bg: string;
+  lip: string;
+}
+
 interface LearningPathMapProps {
   lessons: Lesson[];
   isLessonCompleted: (lessonId: string) => boolean;
   onSelectLesson: (lesson: Lesson) => void;
   onSelectAdventure?: (service: string) => void;
   showMascot?: boolean;
+  onUnitLayouts?: (units: { unit: UnitSummary; y: number }[]) => void;
+  onActiveNodeY?: (y: number) => void;
+  externalGuidebookUnitIndex?: number | null;
+  onCloseExternalGuidebook?: () => void;
 }
 
 const SNAKE_OFFSETS = [0, -44, -70, -44, 0, 44, 70, 44];
@@ -83,8 +96,14 @@ const PulsingRing: React.FC<{ color: string }> = ({ color }) => {
   return (
     <Animated.View
       pointerEvents="none"
-      style={[styles.pulseRing, { borderColor: color }, animatedStyle]}
-    />
+      style={[styles.pulseRingWrap, animatedStyle]}
+    >
+      <View style={[styles.pulseRingOuter, { borderColor: `${color}45` }]} />
+      <View style={[styles.pulseRingInner, { borderColor: "#CE82FF" }]} />
+      <View style={[styles.pulseDot, styles.pulseDotTop, { backgroundColor: "#CE82FF" }]} />
+      <View style={[styles.pulseDot, styles.pulseDotRight, { backgroundColor: `${color}99` }]} />
+      <View style={[styles.pulseDot, styles.pulseDotLeft, { backgroundColor: "#CE82FF" }]} />
+    </Animated.View>
   );
 };
 
@@ -93,11 +112,16 @@ const LearningPathMap: React.FC<LearningPathMapProps> = ({
   isLessonCompleted,
   onSelectLesson,
   onSelectAdventure,
+  onUnitLayouts,
+  onActiveNodeY,
+  externalGuidebookUnitIndex = null,
+  onCloseExternalGuidebook,
 }) => {
   const { theme, colors } = useTheme();
   const isDark = theme === "dark";
   const [guidebookUnitIndex, setGuidebookUnitIndex] = useState<number | null>(null);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  const unitYMapRef = React.useRef<Record<number, number>>({});
 
   const units: { unitIndex: number; service: string; lessons: Lesson[]; docsUrl?: string }[] = [];
   for (let i = 0; i < lessons.length; i += UNIT_SIZE) {
@@ -110,9 +134,14 @@ const LearningPathMap: React.FC<LearningPathMapProps> = ({
     });
   }
 
+  const resolvedGuidebookUnitIndex =
+    externalGuidebookUnitIndex !== null
+      ? externalGuidebookUnitIndex
+      : guidebookUnitIndex;
+
   const activeGuidebookUnit =
-    guidebookUnitIndex !== null
-      ? units.find((u) => u.unitIndex === guidebookUnitIndex)
+    resolvedGuidebookUnitIndex !== null
+      ? units.find((u) => u.unitIndex === resolvedGuidebookUnitIndex)
       : undefined;
 
   const firstUncompletedIndex = lessons.findIndex(
@@ -149,7 +178,22 @@ const LearningPathMap: React.FC<LearningPathMapProps> = ({
           unit.lessons[0].lessonId !== activeLessonId;
 
         return (
-          <View key={`unit-${unit.unitIndex}`} style={styles.unitSection}>
+          <View
+            key={`unit-${unit.unitIndex}`}
+            style={styles.unitSection}
+            onLayout={(e) => {
+              if (!onUnitLayouts) return;
+              unitYMapRef.current[unit.unitIndex] = e.nativeEvent.layout.y;
+              const list = units.map((u) => {
+                const pal = UNIT_COLORS[(u.unitIndex - 1) % UNIT_COLORS.length];
+                return {
+                  unit: { ...u, bg: pal.bg, lip: pal.lip },
+                  y: unitYMapRef.current[u.unitIndex] ?? 0,
+                };
+              });
+              onUnitLayouts(list);
+            }}
+          >
             {/* Duolingo Unit Header Banner with right-side Guidebook compartment */}
             <View
               style={[
@@ -199,7 +243,7 @@ const LearningPathMap: React.FC<LearningPathMapProps> = ({
 
             {/* Winding Path Column + Side Character Mascot */}
             <View style={styles.nodesColumn}>
-              {/* Side Character Illustration with 3-Star Mastery */}
+              {/* Side Character Illustration on Ground Shadow with 3-Star Mastery */}
               <View
                 pointerEvents="none"
                 style={[
@@ -207,28 +251,20 @@ const LearningPathMap: React.FC<LearningPathMapProps> = ({
                   characterOnRight ? styles.sideRight : styles.sideLeft,
                 ]}
               >
-                <View
-                  style={[
-                    styles.characterCircle,
-                    {
-                      backgroundColor: unitHasActiveOrDone
-                        ? isDark
-                          ? "#1E293B"
-                          : "#F1F5F9"
-                        : isDark
-                        ? "#17202E"
-                        : "#F3F4F6",
-                      borderColor: unitHasActiveOrDone
-                        ? `${unitPalette.bg}55`
-                        : isDark
-                        ? "#263238"
-                        : "#E5E7EB",
-                    },
-                  ]}
-                >
+                <View style={styles.characterFigureWrap}>
+                  <View
+                    style={[
+                      styles.groundShadow,
+                      {
+                        backgroundColor: isDark
+                          ? "rgba(255,255,255,0.08)"
+                          : "rgba(15,23,42,0.09)",
+                      },
+                    ]}
+                  />
                   <Ionicons
                     name={characterSpec.icon}
-                    size={42}
+                    size={54}
                     color={
                       unitHasActiveOrDone
                         ? unitPalette.bg
@@ -245,13 +281,14 @@ const LearningPathMap: React.FC<LearningPathMapProps> = ({
                           ? characterSpec.accent
                           : isDark
                           ? "#334155"
-                          : "#E2E8F0",
+                          : "#CBD5E1",
+                        borderColor: colors.background,
                       },
                     ]}
                   >
                     <Ionicons
                       name={characterSpec.propIcon}
-                      size={14}
+                      size={15}
                       color={unitHasActiveOrDone ? "#FFFFFF" : "#94A3B8"}
                     />
                   </View>
@@ -262,7 +299,7 @@ const LearningPathMap: React.FC<LearningPathMapProps> = ({
                     <Ionicons
                       key={starIdx}
                       name="star"
-                      size={15}
+                      size={16}
                       color={
                         starIdx < earnedStars
                           ? "#FFC800"
@@ -317,6 +354,12 @@ const LearningPathMap: React.FC<LearningPathMapProps> = ({
                 return (
                   <View
                     key={lesson.lessonId}
+                    onLayout={(e) => {
+                      if (isCurrent && onActiveNodeY) {
+                        const unitY = unitYMapRef.current[unit.unitIndex] ?? 0;
+                        onActiveNodeY(unitY + e.nativeEvent.layout.y);
+                      }
+                    }}
                     style={[
                       styles.nodeWrapper,
                       {
@@ -502,8 +545,11 @@ const LearningPathMap: React.FC<LearningPathMapProps> = ({
 
       {activeGuidebookUnit && (
         <UnitGuidebookModal
-          visible={guidebookUnitIndex !== null}
-          onClose={() => setGuidebookUnitIndex(null)}
+          visible={resolvedGuidebookUnitIndex !== null}
+          onClose={() => {
+            setGuidebookUnitIndex(null);
+            onCloseExternalGuidebook?.();
+          }}
           unitIndex={activeGuidebookUnit.unitIndex}
           service={activeGuidebookUnit.service}
           lessons={activeGuidebookUnit.lessons}
@@ -581,35 +627,39 @@ const styles = StyleSheet.create({
   },
   sideCharacterBox: {
     position: "absolute",
-    top: 86,
+    top: 76,
     alignItems: "center",
     zIndex: 0,
   },
   sideRight: {
-    right: 10,
+    right: 12,
   },
   sideLeft: {
-    left: 10,
+    left: 12,
   },
-  characterCircle: {
-    width: 84,
-    height: 84,
-    borderRadius: 42,
-    borderWidth: 2,
+  characterFigureWrap: {
+    width: 92,
+    height: 76,
     alignItems: "center",
     justifyContent: "center",
+  },
+  groundShadow: {
+    position: "absolute",
+    bottom: 2,
+    width: 82,
+    height: 20,
+    borderRadius: 41,
   },
   characterPropBadge: {
     position: "absolute",
-    right: 2,
-    bottom: 2,
-    width: 26,
-    height: 26,
-    borderRadius: 13,
+    right: 6,
+    bottom: 6,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 2,
-    borderColor: "#FFFFFF",
   },
   starsRow: {
     flexDirection: "row",
@@ -654,17 +704,50 @@ const styles = StyleSheet.create({
     letterSpacing: 0.8,
   },
   circleContainer: {
-    width: 82,
-    height: 74,
+    width: 92,
+    height: 84,
     alignItems: "center",
     justifyContent: "center",
   },
-  pulseRing: {
+  pulseRingWrap: {
     position: "absolute",
-    width: 86,
-    height: 76,
-    borderRadius: 43,
-    borderWidth: 4,
+    width: 92,
+    height: 84,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  pulseRingOuter: {
+    position: "absolute",
+    width: 92,
+    height: 82,
+    borderRadius: 46,
+    borderWidth: 6,
+  },
+  pulseRingInner: {
+    position: "absolute",
+    width: 84,
+    height: 74,
+    borderRadius: 42,
+    borderWidth: 3,
+    borderStyle: "dashed",
+  },
+  pulseDot: {
+    position: "absolute",
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+  },
+  pulseDotTop: {
+    top: 1,
+    right: 20,
+  },
+  pulseDotRight: {
+    right: 2,
+    bottom: 20,
+  },
+  pulseDotLeft: {
+    left: 4,
+    top: 22,
   },
   nodeCircle: {
     width: 72,

@@ -13,7 +13,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import DailyQuestsCard from "../components/DailyQuestsCard";
-import LearningPathMap from "../components/LearningPathMap";
+import LearningPathMap, { UnitSummary } from "../components/LearningPathMap";
 import TopResourceBar from "../components/TopResourceBar";
 import { useUser } from "../contexts/UserContext";
 import type { Badge } from "../contexts/UserContext";
@@ -53,6 +53,10 @@ const DashboardScreen = ({ navigation }: any) => {
   const [notificationModalVisible, setNotificationModalVisible] = useState(false);
   const [readBadgeIds, setReadBadgeIds] = useState<Set<string>>(new Set());
   const [, setRefreshKey] = useState(0);
+  const [scrollY, setScrollY] = useState(0);
+  const [unitLayouts, setUnitLayouts] = useState<{ unit: UnitSummary; y: number }[]>([]);
+  const [activeNodeY, setActiveNodeY] = useState(0);
+  const [externalGuidebookUnitIndex, setExternalGuidebookUnitIndex] = useState<number | null>(null);
 
   useFocusEffect(
     React.useCallback(() => {
@@ -135,8 +139,27 @@ const DashboardScreen = ({ navigation }: any) => {
   ).length;
   const masteryScore = computeAwsMasteryScore(user.xp, completedLessonsCount);
 
+  const avatarInitial = (user.name || user.email || "N").trim()[0]?.toUpperCase() || "N";
+
+  const stickyUnit: UnitSummary | null = useMemo(() => {
+    if (unitLayouts.length === 0) return null;
+    const sorted = [...unitLayouts].sort((a, b) => a.y - b.y);
+    let current = sorted[0].unit;
+    for (const item of sorted) {
+      if (scrollY + 12 >= item.y) {
+        current = item.unit;
+      }
+    }
+    return current;
+  }, [unitLayouts, scrollY]);
+
+  const showScrollDownToActive = activeNodeY > 140 && scrollY < activeNodeY - 120;
+
   const ResourceStrip = () => (
     <TopResourceBar
+      compactHome={!isDesktopWeb}
+      avatarText={avatarInitial}
+      onPressAvatar={() => navigation.navigate("Profile")}
       pathEmoji={roleObj?.icon || "☁️"}
       pathLabel={activePathLabel}
       masteryScore={masteryScore}
@@ -234,14 +257,50 @@ const DashboardScreen = ({ navigation }: any) => {
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
       <StatusBar barStyle={theme === "dark" ? "light-content" : "dark-content"} />
 
-      {/* Mobile Top Sticky Resource Bar */}
+      {/* Mobile Top Sticky Resource Bar (borderless like Duolingo) */}
       {!isDesktopWeb && (
-        <View style={[styles.topBar, { borderBottomColor: colors.border, backgroundColor: colors.background }]}>
+        <View style={[styles.topBar, { borderBottomWidth: 0, backgroundColor: colors.background }]}>
           <ResourceStrip />
         </View>
       )}
 
-      <ScrollView ref={scrollRef} contentContainerStyle={styles.scrollContent}>
+      {/* Pinned Sticky Unit Header Banner when scrolling */}
+      {!isDesktopWeb && stickyUnit && scrollY > 18 && (
+        <View style={styles.stickyBannerWrap}>
+          <View
+            style={[
+              styles.stickyBanner,
+              {
+                backgroundColor: stickyUnit.bg,
+                borderBottomColor: stickyUnit.lip,
+              },
+            ]}
+          >
+            <View style={styles.stickyBannerTextCol}>
+              <Text style={styles.stickyUnitLabel}>
+                SECTION 1, UNIT {stickyUnit.unitIndex}
+              </Text>
+              <Text style={styles.stickyUnitTitle} numberOfLines={1}>
+                Master {stickyUnit.service}
+              </Text>
+            </View>
+            <TouchableOpacity
+              onPress={() => setExternalGuidebookUnitIndex(stickyUnit.unitIndex)}
+              style={styles.stickyGuidebookBtn}
+              accessibilityLabel="Open Sticky Unit Guidebook"
+            >
+              <Ionicons name="reader-outline" size={24} color="#FFFFFF" />
+            </TouchableOpacity>
+          </View>
+        </View>
+      )}
+
+      <ScrollView
+        ref={scrollRef}
+        contentContainerStyle={styles.scrollContent}
+        onScroll={(e) => setScrollY(e.nativeEvent.contentOffset.y)}
+        scrollEventThrottle={16}
+      >
         <View style={[styles.pageContainer, isDesktopWeb && styles.desktopLayout]}>
           {/* Center Column: Pure Duolingo Winding AWS Path */}
           <View style={[styles.pathColumn, isDesktopWeb && styles.desktopPathColumn]}>
@@ -272,6 +331,10 @@ const DashboardScreen = ({ navigation }: any) => {
               lessons={pathLessons}
               isLessonCompleted={isLessonCompleted}
               showMascot
+              onUnitLayouts={setUnitLayouts}
+              onActiveNodeY={setActiveNodeY}
+              externalGuidebookUnitIndex={externalGuidebookUnitIndex}
+              onCloseExternalGuidebook={() => setExternalGuidebookUnitIndex(null)}
               onSelectLesson={(lesson) =>
                 navigation.navigate("LessonPlayer", { lessonId: lesson.lessonId })
               }
@@ -293,16 +356,51 @@ const DashboardScreen = ({ navigation }: any) => {
         </View>
       </ScrollView>
 
-      {/* Duolingo Floating Scroll-to-Top / Active Button */}
+      {/* Top-Left Floating Streak Days Badge (matches Duolingo 25 days badge) */}
+      {!isDesktopWeb && (
+        <TouchableOpacity
+          onPress={() => navigation.navigate("Profile")}
+          activeOpacity={0.88}
+          style={[
+            styles.floatingStreakBadge,
+            { backgroundColor: colors.card, borderColor: colors.border },
+          ]}
+          accessibilityLabel={`${user.streakDays} days streak`}
+        >
+          <View style={styles.floatingStreakIconArea}>
+            <Ionicons name="flame" size={26} color="#FF9600" />
+          </View>
+          <View style={styles.floatingStreakPill}>
+            <Text style={styles.floatingStreakPillText}>
+              {user.streakDays} days
+            </Text>
+          </View>
+        </TouchableOpacity>
+      )}
+
+      {/* Duolingo Floating Smart Scroll-to-Active (↓ / ↑) Button */}
       <TouchableOpacity
-        onPress={() => scrollRef.current?.scrollTo({ y: 0, animated: true })}
+        onPress={() =>
+          scrollRef.current?.scrollTo({
+            y: showScrollDownToActive ? Math.max(0, activeNodeY - 110) : 0,
+            animated: true,
+          })
+        }
         style={[
           styles.floatingJumpBtn,
           { backgroundColor: colors.card, borderColor: colors.border },
         ]}
-        accessibilityLabel="Scroll to top of learning path"
+        accessibilityLabel={
+          showScrollDownToActive
+            ? "Scroll to active lesson"
+            : "Scroll to top of learning path"
+        }
       >
-        <Ionicons name="arrow-up" size={20} color="#1CB0F6" />
+        <Ionicons
+          name={showScrollDownToActive ? "arrow-down" : "arrow-up"}
+          size={20}
+          color="#1CB0F6"
+        />
       </TouchableOpacity>
 
       {/* Notification Modal */}
@@ -471,8 +569,8 @@ const styles = StyleSheet.create({
     position: "absolute",
     right: 18,
     bottom: 18,
-    width: 46,
-    height: 46,
+    width: 48,
+    height: 48,
     borderRadius: 14,
     borderWidth: 1.5,
     borderBottomWidth: 4,
@@ -483,5 +581,75 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.16,
     shadowOffset: { width: 0, height: 3 },
     shadowRadius: 6,
+  },
+  stickyBannerWrap: {
+    paddingHorizontal: 16,
+    paddingBottom: 6,
+    zIndex: 20,
+  },
+  stickyBanner: {
+    borderRadius: 16,
+    flexDirection: "row",
+    alignItems: "stretch",
+    borderBottomWidth: 4,
+    overflow: "hidden",
+  },
+  stickyBannerTextCol: {
+    flex: 1,
+    paddingHorizontal: 18,
+    paddingVertical: 12,
+    justifyContent: "center",
+  },
+  stickyUnitLabel: {
+    color: "rgba(255,255,255,0.86)",
+    fontSize: 12,
+    fontWeight: "800",
+    letterSpacing: 0.7,
+    textTransform: "uppercase",
+  },
+  stickyUnitTitle: {
+    color: "#FFFFFF",
+    fontSize: 17,
+    fontWeight: "900",
+    marginTop: 2,
+  },
+  stickyGuidebookBtn: {
+    width: 58,
+    alignItems: "center",
+    justifyContent: "center",
+    borderLeftWidth: 1.5,
+    borderLeftColor: "rgba(0,0,0,0.14)",
+  },
+  floatingStreakBadge: {
+    position: "absolute",
+    left: 16,
+    top: 138,
+    width: 58,
+    borderRadius: 14,
+    borderWidth: 1.5,
+    overflow: "hidden",
+    alignItems: "center",
+    elevation: 4,
+    shadowColor: "#000",
+    shadowOpacity: 0.12,
+    shadowOffset: { width: 0, height: 2 },
+    shadowRadius: 4,
+    zIndex: 15,
+  },
+  floatingStreakIconArea: {
+    paddingVertical: 6,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  floatingStreakPill: {
+    width: "100%",
+    backgroundColor: "#1CB0F6",
+    paddingVertical: 3,
+    alignItems: "center",
+  },
+  floatingStreakPillText: {
+    color: "#FFFFFF",
+    fontSize: 10,
+    fontWeight: "900",
   },
 });
