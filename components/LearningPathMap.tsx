@@ -44,11 +44,11 @@ const SNAKE_OFFSETS = [0, -44, -70, -44, 0, 44, 70, 44];
 const UNIT_SIZE = 5;
 
 const UNIT_COLORS = [
-  { bg: "#1CB0F6", lip: "#1899D6" }, // Duolingo Sky Blue
-  { bg: "#B82B78", lip: "#911D5D" }, // Duolingo Magenta Plum
-  { bg: "#58CC02", lip: "#46A302" }, // Duolingo Green
-  { bg: "#FF9600", lip: "#D97706" }, // Duolingo Orange
-  { bg: "#C47835", lip: "#9E5D22" }, // Duolingo Bronze
+  { bg: "#1CB0F6", lip: "#1899D6", completedBg: "#49C3FA", completedLip: "#1CB0F6" }, // Duolingo Sky Blue
+  { bg: "#B82B78", lip: "#911D5D", completedBg: "#D14792", completedLip: "#A32268" }, // Duolingo Magenta Plum
+  { bg: "#58CC02", lip: "#46A302", completedBg: "#78DC2A", completedLip: "#58CC02" }, // Duolingo Green
+  { bg: "#FF9600", lip: "#D97706", completedBg: "#FFAD33", completedLip: "#E08200" }, // Duolingo Orange
+  { bg: "#C47835", lip: "#9E5D22", completedBg: "#D99152", completedLip: "#B0682B" }, // Duolingo Bronze
 ];
 
 const NODE_ICONS: (keyof typeof Ionicons.glyphMap)[] = [
@@ -339,14 +339,14 @@ const LearningPathMap: React.FC<LearningPathMapProps> = ({
                   : `START +${lesson.xpReward} XP`;
 
                 const nodeBg = completed
-                  ? "#FFC800"
+                  ? unitPalette.completedBg
                   : isCurrent
                   ? unitPalette.bg
                   : isDark
                   ? "#2B3945"
                   : "#E5E5E5";
                 const nodeLip = completed
-                  ? "#D9A400"
+                  ? unitPalette.completedLip
                   : isCurrent
                   ? unitPalette.lip
                   : isDark
