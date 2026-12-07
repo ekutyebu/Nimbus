@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Linking } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import Animated, {
@@ -30,8 +30,12 @@ const LessonFeedbackSheet: React.FC<LessonFeedbackSheetProps> = ({
   continueLabel = "Continue",
 }) => {
   const translateY = useSharedValue(260);
+  const [showCorrectExplanation, setShowCorrectExplanation] = useState(false);
 
   useEffect(() => {
+    if (visible) {
+      setShowCorrectExplanation(false);
+    }
     translateY.value = withSpring(visible ? 0 : 260, {
       damping: 20,
       stiffness: 220,
@@ -81,8 +85,18 @@ const LessonFeedbackSheet: React.FC<LessonFeedbackSheetProps> = ({
         </View>
       ) : null}
 
-      {explanation ? (
+      {explanation && (!isCorrect || showCorrectExplanation) ? (
         <Text style={styles.explanation}>{explanation}</Text>
+      ) : null}
+
+      {isCorrect && explanation && !showCorrectExplanation ? (
+        <TouchableOpacity
+          onPress={() => setShowCorrectExplanation(true)}
+          style={styles.explainBtn}
+        >
+          <Ionicons name="bulb-outline" size={15} color="#58CC02" />
+          <Text style={styles.explainBtnText}>EXPLAIN MY ANSWER</Text>
+        </TouchableOpacity>
       ) : null}
 
       {sourceUrl ? (
@@ -188,6 +202,25 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: "700",
     textDecorationLine: "underline",
+  },
+  explainBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 10,
+    borderWidth: 1.5,
+    borderColor: "rgba(88, 204, 2, 0.5)",
+    backgroundColor: "rgba(88, 204, 2, 0.12)",
+    marginBottom: 12,
+  },
+  explainBtnText: {
+    color: "#58CC02",
+    fontSize: 12,
+    fontWeight: "900",
+    letterSpacing: 0.4,
   },
   buttonContainer: {
     marginTop: 8,
