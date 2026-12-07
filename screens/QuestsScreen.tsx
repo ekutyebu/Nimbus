@@ -64,6 +64,7 @@ const QuestsScreen: React.FC = () => {
   const [claimedIds, setClaimedIds] = useState<string[]>([]);
   const [friendQuestClaimed, setFriendQuestClaimed] = useState(false);
   const [friendNudged, setFriendNudged] = useState(false);
+  const [friendGiftSent, setFriendGiftSent] = useState(false);
   const [bannerMessage, setBannerMessage] = useState<{ text: string; ok: boolean } | null>(null);
   const [chestScale] = useState(() => new Animated.Value(1));
 
@@ -100,6 +101,7 @@ const QuestsScreen: React.FC = () => {
           const parsed = JSON.parse(raw);
           if (parsed?.claimed) setFriendQuestClaimed(true);
           if (parsed?.nudged) setFriendNudged(true);
+          if (parsed?.giftSent) setFriendGiftSent(true);
         }
       })
       .catch(() => {});
@@ -146,8 +148,8 @@ const QuestsScreen: React.FC = () => {
   const monthName = now.toLocaleString("en-US", { month: "long" });
   const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
   const daysLeft = Math.max(1, daysInMonth - now.getDate() + 1);
-  const monthlyProgress = Math.min(xpBalance, 1000);
-  const monthlyPct = Math.round((monthlyProgress / 1000) * 100);
+  const monthlyProgress = Math.min(35, lessonsCompleted * 5 + claimedIds.length * 5);
+  const monthlyPct = Math.round((monthlyProgress / 35) * 100);
 
   const showFeedback = (text: string, ok: boolean) => {
     setBannerMessage({ text, ok });
@@ -184,12 +186,33 @@ const QuestsScreen: React.FC = () => {
     setFriendNudged(true);
     await AsyncStorage.setItem(
       getWeekKey(),
-      JSON.stringify({ claimed: friendQuestClaimed, nudged: true })
+      JSON.stringify({ claimed: friendQuestClaimed, nudged: true, giftSent: friendGiftSent })
     ).catch(() => {});
     showFeedback(
       realPeer
         ? `Nudged ${realPeer.name}! Your squad is one step closer to +50 💎.`
         : "Keep completing lessons to finish your weekly quest!",
+      true
+    );
+  };
+
+  const handleSendGift = async () => {
+    if (friendGiftSent) return;
+    const cost = 20;
+    if (gemsBalance < cost) {
+      showFeedback(`Need ${cost - gemsBalance} more 💎 to send a Friend Quest gift.`, false);
+      return;
+    }
+    setFriendGiftSent(true);
+    await updateUser({ gems: gemsBalance - cost });
+    await AsyncStorage.setItem(
+      getWeekKey(),
+      JSON.stringify({ claimed: friendQuestClaimed, nudged: friendNudged, giftSent: true })
+    ).catch(() => {});
+    showFeedback(
+      realPeer
+        ? `Sent a +2x XP gift to ${realPeer.name} for 20 💎!`
+        : "Weekly Quest boost gift activated!",
       true
     );
   };
@@ -391,9 +414,9 @@ const QuestsScreen: React.FC = () => {
                   <Ionicons name="ribbon" size={26} color="#FF9900" />
                 </View>
 
-                <Text style={styles.monthlyTitle}>{monthName} AWS Cloud Builder</Text>
+                <Text style={styles.monthlyTitle}>{monthName} AWS Quest</Text>
                 <Text style={styles.monthlySubtitle}>
-                  Reach 1,000 total XP to unlock the {monthName} Cloud Architect Badge.
+                  Earn 35 Quest Points to unlock the {monthName} Cloud Architect Badge.
                 </Text>
 
                 <View style={styles.monthlyProgressRow}>
@@ -405,7 +428,7 @@ const QuestsScreen: React.FC = () => {
                       ]}
                     />
                   </View>
-                  <Text style={styles.monthlyCount}>{monthlyProgress}/1000 XP</Text>
+                  <Text style={styles.monthlyCount}>{monthlyProgress}/35 QP</Text>
                 </View>
               </View>
 
@@ -415,8 +438,10 @@ const QuestsScreen: React.FC = () => {
                 partnerLessons={partnerLessons}
                 userLessons={lessonsCompleted}
                 nudged={friendNudged}
+                giftSent={friendGiftSent}
                 claimed={friendQuestClaimed}
                 onNudge={handleNudgeFriend}
+                onSendGift={handleSendGift}
                 onClaim={handleClaimFriendQuest}
               />
 

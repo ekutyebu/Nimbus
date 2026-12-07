@@ -2,6 +2,13 @@
 
 All notable changes to **Nimbus** are documented in this file.
 
+## [Unreleased] - Duolingo Walkthrough Phase 3: Leagues, Quests & Profile Parity (`feat/duo-leagues-quests-profile`)
+
+### Changed
+- `screens/LeaderBoardScreen.tsx`: Upgraded League Tier strip into a scrollable Shield Carousel with `shield` icons.
+- `components/FriendQuestCard.tsx` & `screens/QuestsScreen.tsx`: Added **`🎁 Gift 💎20`** button beside `Nudge Partner` on Friend Quests and switched Monthly Challenge to **Quest Points (`0/35 QP`)**.
+- `screens/ProfileScreen.tsx`: Added Duolingo-style **Friend Streaks (`+` slots)** row and **Achievements** horizontal preview strip linking to `Badges`.
+
 ## [Unreleased] - Duolingo Walkthrough Phase 2: Lesson Player Juice & 3-Stage Overlay (`feat/duo-lesson-juice`)
 
 ### Added

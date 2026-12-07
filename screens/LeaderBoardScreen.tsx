@@ -171,7 +171,11 @@ export default function LeaderboardScreen() {
               },
             ]}
           >
-            <View style={styles.tiersRow}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.tiersRow}
+            >
               {LEAGUE_TIERS.map((tier) => {
                 const isCurrent = tier.name === leagueStatus.tier.name;
                 const unlocked = (user?.xp ?? 0) >= tier.minXP;
@@ -181,6 +185,7 @@ export default function LeaderboardScreen() {
                     style={[
                       styles.tierBadge,
                       {
+                        minWidth: 74,
                         backgroundColor: isCurrent
                           ? isDark
                             ? "rgba(255, 153, 0, 0.16)"
@@ -191,7 +196,11 @@ export default function LeaderboardScreen() {
                       },
                     ]}
                   >
-                    <Text style={styles.tierEmoji}>{tier.emoji}</Text>
+                    <Ionicons
+                      name="shield"
+                      size={22}
+                      color={unlocked ? tier.color : colors.textSecondary}
+                    />
                     <Text
                       style={[
                         styles.tierLabel,
@@ -203,7 +212,7 @@ export default function LeaderboardScreen() {
                   </View>
                 );
               })}
-            </View>
+            </ScrollView>
 
             <View style={styles.leagueHeaderRow}>
               <View>
