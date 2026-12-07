@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -11,6 +11,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { Lesson } from "../types/lesson";
 import { useTheme } from "../contexts/ThemeContext";
+import { speakText, stopSpeech } from "../utils/speechUtils";
 
 interface UnitGuidebookModalProps {
   visible: boolean;
@@ -35,6 +36,37 @@ const UnitGuidebookModal: React.FC<UnitGuidebookModalProps> = ({
 }) => {
   const { theme, colors } = useTheme();
   const isDark = theme === "dark";
+  const [speakingId, setSpeakingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!visible) {
+      stopSpeech();
+      setSpeakingId(null);
+    }
+    return () => {
+      stopSpeech();
+    };
+  }, [visible]);
+
+  const handleToggleSpeak = (id: string, text: string) => {
+    if (speakingId === id) {
+      stopSpeech();
+      setSpeakingId(null);
+      return;
+    }
+    speakText(text, {
+      onStart: () => setSpeakingId(id),
+      onDone: () => setSpeakingId((curr) => (curr === id ? null : curr)),
+      onError: () => setSpeakingId((curr) => (curr === id ? null : curr)),
+    });
+  };
+
+  const firstExplanation = lessons
+    .flatMap((l) => l.content)
+    .find((s) => s.explanation)?.explanation;
+  const unitExamTip =
+    firstExplanation ||
+    `For ${service} exam questions, match requirements to least-privilege IAM, Multi-AZ resilience, and cost-effective managed defaults.`;
 
   return (
     <Modal
@@ -72,6 +104,55 @@ const UnitGuidebookModal: React.FC<UnitGuidebookModalProps> = ({
               Review core AWS architecture rules and CLI commands before starting Unit {unitIndex}.
             </Text>
 
+            {/* Unit Exam Tip Card */}
+            <View
+              style={[
+                styles.examTipCard,
+                {
+                  backgroundColor: isDark ? "#2A220E" : "#FFFBEB",
+                  borderColor: "#F59E0B",
+                },
+              ]}
+            >
+              <View style={styles.examTipHeader}>
+                <View style={styles.examTipBadge}>
+                  <Ionicons name="bulb" size={14} color="#D97706" />
+                  <Text style={styles.examTipLabel}>EXAM TIP • {service.toUpperCase()}</Text>
+                </View>
+                <TouchableOpacity
+                  onPress={() => handleToggleSpeak("unit_exam_tip", unitExamTip)}
+                  style={[
+                    styles.audioBtn,
+                    {
+                      backgroundColor:
+                        speakingId === "unit_exam_tip"
+                          ? "#F59E0B"
+                          : "rgba(245, 158, 11, 0.16)",
+                    },
+                  ]}
+                  accessibilityLabel="Listen to Exam Tip"
+                >
+                  <Ionicons
+                    name={speakingId === "unit_exam_tip" ? "volume-high" : "volume-medium-outline"}
+                    size={16}
+                    color={speakingId === "unit_exam_tip" ? "#FFFFFF" : "#D97706"}
+                  />
+                </TouchableOpacity>
+              </View>
+              <Text
+                style={[
+                  styles.examTipBody,
+                  { color: isDark ? "#FDE68A" : "#78350F" },
+                ]}
+              >
+                {unitExamTip}
+              </Text>
+            </View>
+
+            <Text style={[styles.sectionHeader, { color: colors.textSecondary }]}>
+              KEY AWS CONCEPTS & CLI
+            </Text>
+
             {lessons.map((lesson, idx) => {
               const cliStep = lesson.content.find((s) => s.type === "cli_builder");
               const tipStep = lesson.content.find((s) => s.explanation || s.text);
@@ -79,6 +160,12 @@ const UnitGuidebookModal: React.FC<UnitGuidebookModalProps> = ({
                 tipStep?.explanation ||
                 tipStep?.text ||
                 `${lesson.difficulty.toUpperCase()} • +${lesson.xpReward} XP`;
+              const conceptSpeakId = `concept_${lesson.lessonId}`;
+              const cliSpeakId = `cli_${lesson.lessonId}`;
+              const cliCommand =
+                cliStep?.expectedTokens && cliStep.expectedTokens.length > 0
+                  ? cliStep.expectedTokens.join(" ")
+                  : "";
 
               return (
                 <View
@@ -106,7 +193,33 @@ const UnitGuidebookModal: React.FC<UnitGuidebookModalProps> = ({
                       {lesson.title}
                     </Text>
                     <TouchableOpacity
+                      onPress={() =>
+                        handleToggleSpeak(conceptSpeakId, `${lesson.title}. ${tipText}`)
+                      }
+                      style={[
+                        styles.audioBtn,
+                        {
+                          backgroundColor:
+                            speakingId === conceptSpeakId
+                              ? accentColor
+                              : `${accentColor}18`,
+                        },
+                      ]}
+                      accessibilityLabel={`Listen to ${lesson.title}`}
+                    >
+                      <Ionicons
+                        name={
+                          speakingId === conceptSpeakId
+                            ? "volume-high"
+                            : "volume-medium-outline"
+                        }
+                        size={16}
+                        color={speakingId === conceptSpeakId ? "#FFFFFF" : accentColor}
+                      />
+                    </TouchableOpacity>
+                    <TouchableOpacity
                       onPress={() => {
+                        stopSpeech();
                         onClose();
                         onStartLesson(lesson);
                       }}
@@ -125,15 +238,32 @@ const UnitGuidebookModal: React.FC<UnitGuidebookModalProps> = ({
                     </Text>
                   )}
 
-                  {cliStep?.expectedTokens && cliStep.expectedTokens.length > 0 && (
+                  {!!cliCommand && (
                     <View
                       style={[
                         styles.cliBox,
                         { backgroundColor: isDark ? "#0D1B2A" : "#1E293B" },
                       ]}
                     >
-                      <Text style={styles.cliLabel}>AWS CLI</Text>
-                      <Text style={styles.cliCode}>$ {cliStep.expectedTokens.join(" ")}</Text>
+                      <View style={styles.cliHeaderRow}>
+                        <Text style={styles.cliLabel}>AWS CLI</Text>
+                        <TouchableOpacity
+                          onPress={() => handleToggleSpeak(cliSpeakId, cliCommand)}
+                          style={styles.cliAudioBtn}
+                          accessibilityLabel={`Listen to CLI command for ${lesson.title}`}
+                        >
+                          <Ionicons
+                            name={
+                              speakingId === cliSpeakId
+                                ? "volume-high"
+                                : "volume-medium-outline"
+                            }
+                            size={15}
+                            color="#FF9900"
+                          />
+                        </TouchableOpacity>
+                      </View>
+                      <Text style={styles.cliCode}>$ {cliCommand}</Text>
                     </View>
                   )}
                 </View>
@@ -210,6 +340,48 @@ const styles = StyleSheet.create({
     lineHeight: 19,
     marginBottom: 14,
   },
+  examTipCard: {
+    borderRadius: 16,
+    borderWidth: 1.5,
+    borderBottomWidth: 3,
+    padding: 14,
+    marginBottom: 16,
+  },
+  examTipHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 8,
+  },
+  examTipBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
+  examTipLabel: {
+    color: "#D97706",
+    fontSize: 11,
+    fontWeight: "900",
+    letterSpacing: 0.6,
+  },
+  examTipBody: {
+    fontSize: 13,
+    lineHeight: 19,
+    fontWeight: "600",
+  },
+  sectionHeader: {
+    fontSize: 11,
+    fontWeight: "900",
+    letterSpacing: 0.8,
+    marginBottom: 10,
+  },
+  audioBtn: {
+    width: 30,
+    height: 30,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   lessonCard: {
     borderRadius: 16,
     borderWidth: 1,
@@ -258,11 +430,19 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     padding: 10,
   },
+  cliHeaderRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 3,
+  },
+  cliAudioBtn: {
+    padding: 2,
+  },
   cliLabel: {
     color: "#FF9900",
     fontSize: 10,
     fontWeight: "900",
-    marginBottom: 3,
   },
   cliCode: {
     color: "#E2E8F0",

@@ -6,10 +6,12 @@ import { useTheme } from "../contexts/ThemeContext";
 import HeartsDisplay from "./HeartsDisplay";
 import StreakCalendarModal from "./StreakCalendarModal";
 import { formatCountdown, MAX_HEARTS } from "../utils/heartRegen";
+import { computeAwsMasteryScore } from "../utils/masteryScore";
 
 interface TopResourceBarProps {
   pathEmoji: string;
   pathLabel: string;
+  masteryScore?: number;
   streakDays: number;
   streakFreezes?: number;
   xp: number;
@@ -25,6 +27,7 @@ interface TopResourceBarProps {
 const TopResourceBar: React.FC<TopResourceBarProps> = ({
   pathEmoji,
   pathLabel,
+  masteryScore,
   streakDays,
   streakFreezes = 0,
   xp,
@@ -36,6 +39,7 @@ const TopResourceBar: React.FC<TopResourceBarProps> = ({
 }) => {
   const { colors } = useTheme();
   const [streakModalVisible, setStreakModalVisible] = useState(false);
+  const resolvedScore = masteryScore ?? computeAwsMasteryScore(xp);
 
   return (
     <View style={styles.resourceRow}>
@@ -45,11 +49,15 @@ const TopResourceBar: React.FC<TopResourceBarProps> = ({
           styles.pathPill,
           { backgroundColor: colors.card, borderColor: colors.border },
         ]}
+        accessibilityLabel={`${pathLabel}, AWS Mastery Score ${resolvedScore}`}
       >
         <Text style={styles.pathEmoji}>{pathEmoji}</Text>
         <Text style={[styles.pathLabel, { color: colors.text }]} numberOfLines={1}>
           {pathLabel}
         </Text>
+        <View style={styles.scoreBadge}>
+          <Text style={styles.scoreBadgeText}>{resolvedScore}</Text>
+        </View>
         <Ionicons name="chevron-down" size={14} color={colors.textSecondary} />
       </TouchableOpacity>
 
@@ -106,15 +114,26 @@ const styles = StyleSheet.create({
   pathPill: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
+    gap: 5,
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 12,
     borderWidth: 1,
-    maxWidth: 155,
+    maxWidth: 175,
   },
   pathEmoji: { fontSize: 15 },
   pathLabel: { fontSize: 12, fontWeight: "800", flexShrink: 1 },
+  scoreBadge: {
+    backgroundColor: "rgba(28, 176, 246, 0.16)",
+    borderRadius: 8,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+  },
+  scoreBadgeText: {
+    color: "#1CB0F6",
+    fontSize: 11,
+    fontWeight: "900",
+  },
   statsGroup: { flexDirection: "row", alignItems: "center", gap: 10 },
   resourceItem: { flexDirection: "row", alignItems: "center", gap: 4 },
   resourceVal: { fontSize: 14, fontWeight: "800" },
