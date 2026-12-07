@@ -20,6 +20,7 @@ import { useTheme } from "../contexts/ThemeContext";
 import { useSocial } from "../contexts/SocialContext";
 import { getJobRoleById } from "../data/jobRoles";
 import TopResourceBar from "../components/TopResourceBar";
+import { computeAchievementProgress } from "../utils/achievementTiers";
 import * as ImagePicker from "expo-image-picker";
 import type { ImageSourcePropType } from "react-native";
 
@@ -360,6 +361,89 @@ const ProfileScreen: React.FC = () => {
                 </TouchableOpacity>
               ))}
             </View>
+          </View>
+
+          {/* Friend Streaks (+ Slots) */}
+          <View style={styles.friendsSection}>
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>
+              Friend Streaks
+            </Text>
+            <View style={styles.friendStreakRow}>
+              {[0, 1, 2, 3, 4].map((slotIdx) => {
+                const friendId = friends[slotIdx];
+                return friendId ? (
+                  <View
+                    key={`fs_${friendId}`}
+                    style={[styles.friendStreakSlot, { borderColor: "#FF9900" }]}
+                  >
+                    <Image
+                      source={{ uri: `https://i.pravatar.cc/150?u=${friendId}` }}
+                      style={styles.friendStreakAvatar}
+                    />
+                  </View>
+                ) : (
+                  <TouchableOpacity
+                    key={`fs_empty_${slotIdx}`}
+                    onPress={() => navigation.navigate("MainApp", { screen: "Leagues" } as any)}
+                    style={[
+                      styles.friendStreakSlot,
+                      {
+                        borderColor: colors.border,
+                        borderStyle: "dashed",
+                        backgroundColor: colors.card,
+                      },
+                    ]}
+                    accessibilityLabel="Add Friend Streak"
+                  >
+                    <Ionicons name="add" size={22} color={colors.textSecondary} />
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+
+          {/* Tiered Achievements Horizontal Preview */}
+          <View style={styles.friendsSection}>
+            <View style={styles.cardHeaderRow}>
+              <Text style={[styles.sectionTitle, { color: colors.text, marginBottom: 0 }]}>
+                Tiered Achievements
+              </Text>
+              <TouchableOpacity onPress={() => navigation.navigate("Badges")}>
+                <Text style={{ color: "#1CB0F6", fontWeight: "800", fontSize: 12 }}>
+                  VIEW ALL
+                </Text>
+              </TouchableOpacity>
+            </View>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.achPreviewRow}
+            >
+              {computeAchievementProgress({
+                streakDays: user.streakDays,
+                xp: user.xp,
+                lessonsCompleted: user.adventuresCompleted?.length ?? 0,
+                gems: user.gems ?? 500,
+                level: user.level,
+              }).map((ach) => (
+                <TouchableOpacity
+                  key={ach.id}
+                  onPress={() => navigation.navigate("Badges")}
+                  style={[
+                    styles.achPreviewCard,
+                    { backgroundColor: colors.card, borderColor: ach.tierColor },
+                  ]}
+                >
+                  <Text style={styles.achPreviewIcon}>{ach.icon}</Text>
+                  <Text style={[styles.achPreviewTitle, { color: colors.text }]} numberOfLines={1}>
+                    {ach.title}
+                  </Text>
+                  <Text style={[styles.achPreviewTier, { color: ach.tierColor }]}>
+                    {ach.tierName.toUpperCase()}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
           </View>
 
           {/* Profile Menu Options */}
@@ -798,5 +882,46 @@ const styles = StyleSheet.create({
   },
   avatarModalCloseText: {
     fontSize: 16,
+  },
+  friendStreakRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    gap: 10,
+  },
+  friendStreakSlot: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    borderWidth: 2,
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
+  },
+  friendStreakAvatar: {
+    width: "100%",
+    height: "100%",
+  },
+  achPreviewRow: {
+    gap: 10,
+    paddingTop: 10,
+  },
+  achPreviewCard: {
+    width: 112,
+    borderRadius: 14,
+    borderWidth: 1.5,
+    padding: 12,
+    alignItems: "center",
+    gap: 4,
+  },
+  achPreviewIcon: {
+    fontSize: 24,
+  },
+  achPreviewTitle: {
+    fontSize: 12,
+    fontWeight: "800",
+  },
+  achPreviewTier: {
+    fontSize: 10,
+    fontWeight: "900",
   },
 });

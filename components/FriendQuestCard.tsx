@@ -12,8 +12,10 @@ export interface FriendQuestCardProps {
   rewardGems?: number;
   daysLeft?: number;
   nudged?: boolean;
+  giftSent?: boolean;
   claimed?: boolean;
   onNudge: () => void;
+  onSendGift?: () => void;
   onClaim: () => void;
 }
 
@@ -26,8 +28,10 @@ const FriendQuestCard: React.FC<FriendQuestCardProps> = ({
   rewardGems = 50,
   daysLeft = 4,
   nudged = false,
+  giftSent = false,
   claimed = false,
   onNudge,
+  onSendGift,
   onClaim,
 }) => {
   const { colors, theme } = useTheme();
@@ -114,18 +118,34 @@ const FriendQuestCard: React.FC<FriendQuestCardProps> = ({
         ) : claimed ? (
           <Text style={styles.claimedText}>CLAIMED ✓</Text>
         ) : (
-          <TouchableOpacity
-            style={[
-              styles.nudgeBtn,
-              nudged && { opacity: 0.65, borderColor: colors.border },
-            ]}
-            onPress={onNudge}
-            disabled={nudged}
-          >
-            <Text style={[styles.nudgeBtnText, nudged && { color: colors.textSecondary }]}>
-              {nudged ? "Nudged ✓" : "Nudge Partner"}
-            </Text>
-          </TouchableOpacity>
+          <View style={styles.actionsRow}>
+            {onSendGift && (
+              <TouchableOpacity
+                style={[
+                  styles.giftBtn,
+                  giftSent && { opacity: 0.65, borderColor: colors.border },
+                ]}
+                onPress={onSendGift}
+                disabled={giftSent}
+              >
+                <Text style={[styles.giftBtnText, giftSent && { color: colors.textSecondary }]}>
+                  {giftSent ? "Gifted ✓" : "🎁 Gift 💎20"}
+                </Text>
+              </TouchableOpacity>
+            )}
+            <TouchableOpacity
+              style={[
+                styles.nudgeBtn,
+                nudged && { opacity: 0.65, borderColor: colors.border },
+              ]}
+              onPress={onNudge}
+              disabled={nudged}
+            >
+              <Text style={[styles.nudgeBtnText, nudged && { color: colors.textSecondary }]}>
+                {nudged ? "Nudged ✓" : "Nudge Partner"}
+              </Text>
+            </TouchableOpacity>
+          </View>
         )}
       </View>
     </View>
@@ -234,6 +254,23 @@ const styles = StyleSheet.create({
   },
   nudgeBtnText: {
     color: "#1CB0F6",
+    fontSize: 12,
+    fontWeight: "800",
+  },
+  actionsRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  giftBtn: {
+    borderWidth: 1.5,
+    borderColor: "#CE82FF",
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 10,
+  },
+  giftBtnText: {
+    color: "#CE82FF",
     fontSize: 12,
     fontWeight: "800",
   },
