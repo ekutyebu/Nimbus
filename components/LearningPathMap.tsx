@@ -12,6 +12,12 @@ import * as Haptics from "expo-haptics";
 import { Lesson } from "../types/lesson";
 import { useTheme } from "../contexts/ThemeContext";
 import UnitGuidebookModal from "./UnitGuidebookModal";
+import {
+  ActiveNodeArcRing,
+  GuidebookNotebookIcon,
+  TreasureChest3D,
+  UnitCharacterArt,
+} from "./PathArtworks";
 
 export interface UnitSummary {
   unitIndex: number;
@@ -67,21 +73,21 @@ const UNIT_CHARACTERS: {
 
 const PulsingRing: React.FC<{ color: string }> = ({ color }) => {
   const scale = useSharedValue(1);
-  const opacity = useSharedValue(0.75);
+  const opacity = useSharedValue(0.95);
 
   useEffect(() => {
     scale.value = withRepeat(
       withSequence(
-        withTiming(1.18, { duration: 900 }),
-        withTiming(1, { duration: 900 })
+        withTiming(1.06, { duration: 1000 }),
+        withTiming(1, { duration: 1000 })
       ),
       -1,
       false
     );
     opacity.value = withRepeat(
       withSequence(
-        withTiming(0.25, { duration: 900 }),
-        withTiming(0.75, { duration: 900 })
+        withTiming(0.75, { duration: 1000 }),
+        withTiming(1, { duration: 1000 })
       ),
       -1,
       false
@@ -98,12 +104,59 @@ const PulsingRing: React.FC<{ color: string }> = ({ color }) => {
       pointerEvents="none"
       style={[styles.pulseRingWrap, animatedStyle]}
     >
-      <View style={[styles.pulseRingOuter, { borderColor: `${color}45` }]} />
-      <View style={[styles.pulseRingInner, { borderColor: "#CE82FF" }]} />
-      <View style={[styles.pulseDot, styles.pulseDotTop, { backgroundColor: "#CE82FF" }]} />
-      <View style={[styles.pulseDot, styles.pulseDotRight, { backgroundColor: `${color}99` }]} />
-      <View style={[styles.pulseDot, styles.pulseDotLeft, { backgroundColor: "#CE82FF" }]} />
+      <ActiveNodeArcRing color={color} />
     </Animated.View>
+  );
+};
+
+interface DiscButton3DProps {
+  bg: string;
+  lip: string;
+  highlight?: boolean;
+  onPress: () => void;
+  testID?: string;
+  accessibilityLabel?: string;
+  children: React.ReactNode;
+}
+
+const DiscButton3D: React.FC<DiscButton3DProps> = ({
+  bg,
+  lip,
+  highlight = false,
+  onPress,
+  testID,
+  accessibilityLabel,
+  children,
+}) => {
+  const [pressed, setPressed] = useState(false);
+
+  return (
+    <TouchableOpacity
+      testID={testID}
+      accessibilityLabel={accessibilityLabel}
+      activeOpacity={1}
+      onPressIn={() => setPressed(true)}
+      onPressOut={() => setPressed(false)}
+      onPress={onPress}
+      style={styles.disc3DContainer}
+    >
+      {/* 3D Bottom Extruded Base */}
+      <View style={[styles.disc3DBase, { backgroundColor: lip }]} />
+      {/* 3D Top Face */}
+      <View
+        style={[
+          styles.disc3DFace,
+          {
+            backgroundColor: bg,
+            transform: [{ translateY: pressed ? 5 : 0 }],
+            borderColor: highlight ? "rgba(255,255,255,0.28)" : "rgba(0,0,0,0.06)",
+          },
+        ]}
+      >
+        {highlight && <View style={styles.disc3DGloss} pointerEvents="none" />}
+        {children}
+      </View>
+    </TouchableOpacity>
   );
 };
 
@@ -217,27 +270,22 @@ const LearningPathMap: React.FC<LearningPathMapProps> = ({
                 style={styles.guidebookCompartment}
                 accessibilityLabel="Open Unit Guidebook"
               >
-                <Ionicons name="reader-outline" size={24} color="#FFFFFF" />
+                <GuidebookNotebookIcon />
               </TouchableOpacity>
             </View>
 
             {/* Duolingo Jump Here (>>) centered directly under locked unit banner */}
             {showJumpHere && (
               <View style={styles.jumpHereWrap}>
-                <TouchableOpacity
+                <DiscButton3D
+                  bg={unitPalette.bg}
+                  lip={unitPalette.lip}
+                  highlight
                   onPress={() => onSelectLesson(unit.lessons[0])}
-                  activeOpacity={0.85}
-                  style={[
-                    styles.jumpHereBtn,
-                    {
-                      backgroundColor: unitPalette.bg,
-                      borderBottomColor: unitPalette.lip,
-                    },
-                  ]}
                   accessibilityLabel={`Jump to ${unit.service} Unit ${unit.unitIndex}`}
                 >
                   <Ionicons name="play-forward" size={24} color="#FFFFFF" />
-                </TouchableOpacity>
+                </DiscButton3D>
               </View>
             )}
 
@@ -251,48 +299,10 @@ const LearningPathMap: React.FC<LearningPathMapProps> = ({
                   characterOnRight ? styles.sideRight : styles.sideLeft,
                 ]}
               >
-                <View style={styles.characterFigureWrap}>
-                  <View
-                    style={[
-                      styles.groundShadow,
-                      {
-                        backgroundColor: isDark
-                          ? "rgba(255,255,255,0.08)"
-                          : "rgba(15,23,42,0.09)",
-                      },
-                    ]}
-                  />
-                  <Ionicons
-                    name={characterSpec.icon}
-                    size={54}
-                    color={
-                      unitHasActiveOrDone
-                        ? unitPalette.bg
-                        : isDark
-                        ? "#475569"
-                        : "#CBD5E1"
-                    }
-                  />
-                  <View
-                    style={[
-                      styles.characterPropBadge,
-                      {
-                        backgroundColor: unitHasActiveOrDone
-                          ? characterSpec.accent
-                          : isDark
-                          ? "#334155"
-                          : "#CBD5E1",
-                        borderColor: colors.background,
-                      },
-                    ]}
-                  >
-                    <Ionicons
-                      name={characterSpec.propIcon}
-                      size={15}
-                      color={unitHasActiveOrDone ? "#FFFFFF" : "#94A3B8"}
-                    />
-                  </View>
-                </View>
+                <UnitCharacterArt
+                  variant={unit.unitIndex - 1}
+                  active={unitHasActiveOrDone}
+                />
 
                 <View style={styles.starsRow}>
                   {[0, 1, 2].map((starIdx) => (
@@ -381,9 +391,11 @@ const LearningPathMap: React.FC<LearningPathMapProps> = ({
 
                     <View style={styles.circleContainer}>
                       {isCurrent && <PulsingRing color={unitPalette.bg} />}
-                      <TouchableOpacity
+                      <DiscButton3D
                         testID={`path-node-${lesson.lessonId}`}
-                        activeOpacity={0.85}
+                        bg={nodeBg}
+                        lip={nodeLip}
+                        highlight={completed || isCurrent}
                         onPress={() => {
                           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(
                             () => {}
@@ -392,17 +404,6 @@ const LearningPathMap: React.FC<LearningPathMapProps> = ({
                             prev === lesson.lessonId ? null : lesson.lessonId
                           );
                         }}
-                        style={[
-                          styles.nodeCircle,
-                          {
-                            backgroundColor: nodeBg,
-                            borderBottomColor: nodeLip,
-                            borderTopColor:
-                              completed || isCurrent
-                                ? "rgba(255,255,255,0.28)"
-                                : "transparent",
-                          },
-                        ]}
                       >
                         <Ionicons
                           name={iconName}
@@ -415,7 +416,7 @@ const LearningPathMap: React.FC<LearningPathMapProps> = ({
                               : "#AFAFAF"
                           }
                         />
-                      </TouchableOpacity>
+                      </DiscButton3D>
                     </View>
 
                     {/* Duolingo Floating Start/XP Popover Tab */}
@@ -520,21 +521,15 @@ const LearningPathMap: React.FC<LearningPathMapProps> = ({
                 );
               })}
 
-              {/* Duolingo Unit Treasure Chest */}
+              {/* Duolingo 3D Treasure Chest */}
               {onSelectAdventure && (
                 <View style={styles.chestWrapper}>
                   <TouchableOpacity
+                    activeOpacity={0.85}
                     onPress={() => onSelectAdventure(unit.service.toLowerCase())}
                     accessibilityLabel={`Open ${unit.service} Sandbox Treasure`}
-                    style={[
-                      styles.chestNode,
-                      {
-                        backgroundColor: isDark ? "#232F3E" : "#FFF8E7",
-                        borderColor: "#E5A50A",
-                      },
-                    ]}
                   >
-                    <Ionicons name="gift" size={26} color="#FF9600" />
+                    <TreasureChest3D unlocked={unitHasActiveOrDone} />
                   </TouchableOpacity>
                 </View>
               )}
@@ -704,64 +699,52 @@ const styles = StyleSheet.create({
     letterSpacing: 0.8,
   },
   circleContainer: {
-    width: 92,
-    height: 84,
+    width: 98,
+    height: 86,
     alignItems: "center",
     justifyContent: "center",
   },
   pulseRingWrap: {
     position: "absolute",
-    width: 92,
-    height: 84,
+    width: 98,
+    height: 86,
     alignItems: "center",
     justifyContent: "center",
   },
-  pulseRingOuter: {
+  disc3DContainer: {
+    width: 74,
+    height: 69,
+    position: "relative",
+  },
+  disc3DBase: {
     position: "absolute",
-    width: 92,
-    height: 82,
-    borderRadius: 46,
-    borderWidth: 6,
+    top: 7,
+    left: 0,
+    width: 74,
+    height: 60,
+    borderRadius: 37,
   },
-  pulseRingInner: {
+  disc3DFace: {
     position: "absolute",
-    width: 84,
-    height: 74,
-    borderRadius: 42,
-    borderWidth: 3,
-    borderStyle: "dashed",
-  },
-  pulseDot: {
-    position: "absolute",
-    width: 7,
-    height: 7,
-    borderRadius: 4,
-  },
-  pulseDotTop: {
-    top: 1,
-    right: 20,
-  },
-  pulseDotRight: {
-    right: 2,
-    bottom: 20,
-  },
-  pulseDotLeft: {
-    left: 4,
-    top: 22,
-  },
-  nodeCircle: {
-    width: 72,
-    height: 64,
-    borderRadius: 36,
+    top: 0,
+    left: 0,
+    width: 74,
+    height: 60,
+    borderRadius: 37,
+    borderWidth: 1.5,
     alignItems: "center",
     justifyContent: "center",
-    borderBottomWidth: 7,
-    borderTopWidth: 2,
-    shadowColor: "#000",
-    shadowOpacity: 0.16,
-    shadowOffset: { width: 0, height: 3 },
-    shadowRadius: 4,
-    elevation: 4,
+    overflow: "hidden",
+  },
+  disc3DGloss: {
+    position: "absolute",
+    top: 6,
+    left: 11,
+    width: 22,
+    height: 8,
+    borderRadius: 6,
+    backgroundColor: "rgba(255,255,255,0.3)",
+    transform: [{ rotate: "-22deg" }],
   },
   popoverCard: {
     width: 230,

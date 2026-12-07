@@ -14,6 +14,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import DailyQuestsCard from "../components/DailyQuestsCard";
 import LearningPathMap, { UnitSummary } from "../components/LearningPathMap";
+import { GuidebookNotebookIcon } from "../components/PathArtworks";
 import TopResourceBar from "../components/TopResourceBar";
 import { useUser } from "../contexts/UserContext";
 import type { Badge } from "../contexts/UserContext";
@@ -289,7 +290,7 @@ const DashboardScreen = ({ navigation }: any) => {
               style={styles.stickyGuidebookBtn}
               accessibilityLabel="Open Sticky Unit Guidebook"
             >
-              <Ionicons name="reader-outline" size={24} color="#FFFFFF" />
+              <GuidebookNotebookIcon />
             </TouchableOpacity>
           </View>
         </View>
