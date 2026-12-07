@@ -22,6 +22,7 @@ import { useTheme } from "../contexts/ThemeContext";
 import { getLessonsByRole, getLessonsByService, lessons as allLessons } from "../data/lessons";
 import { getJobRoleById } from "../data/jobRoles";
 import { getLeagueForXP } from "../utils/leagueUtils";
+import { computeAwsMasteryScore } from "../utils/masteryScore";
 import { useFocusEffect } from "@react-navigation/native";
 
 export const generateBadgeNotificationMessage = (level: number): string =>
@@ -129,11 +130,16 @@ const DashboardScreen = ({ navigation }: any) => {
       : "Choose AWS Path";
 
   const leagueStatus = getLeagueForXP(user.xp);
+  const completedLessonsCount = Object.values(lessonProgress).filter(
+    (p) => p.completed
+  ).length;
+  const masteryScore = computeAwsMasteryScore(user.xp, completedLessonsCount);
 
   const ResourceStrip = () => (
     <TopResourceBar
       pathEmoji={roleObj?.icon || "☁️"}
       pathLabel={activePathLabel}
+      masteryScore={masteryScore}
       streakDays={user.streakDays}
       streakFreezes={user.boosters?.streakProtectors ?? 0}
       xp={user.xp}

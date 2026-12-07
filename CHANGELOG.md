@@ -2,6 +2,16 @@
 
 All notable changes to **Nimbus** are documented in this file.
 
+## [Unreleased] - Duolingo Walkthrough Phase 4: AWS Mastery Score & Guidebook (`feat/duo-score-and-guidebook`)
+
+### Added
+- `utils/masteryScore.ts` & `utils/__tests__/masteryScore.test.ts`: Added `computeAwsMasteryScore` (0–100) and `getMasteryLevelLabel` (`Beginner`, `Builder`, `Practitioner`, `Architect`).
+
+### Changed
+- `components/TopResourceBar.tsx` & `screens/DashboardScreen.tsx`: Added compact **AWS Mastery Score** pill inside the top path selector.
+- `screens/ChangeLearningPathScreen.tsx`: Added an **AWS Mastery Score** progress card in the learning path switcher.
+- `components/UnitGuidebookModal.tsx`: Added a unit-level **`EXAM TIP`** card and tap-to-speak TTS audio buttons (`speakText`/`stopSpeech`) for Exam Tips, Key AWS Concepts, and AWS CLI commands.
+
 ## [Unreleased] - Duolingo Walkthrough Phase 3: Leagues, Quests & Profile Parity (`feat/duo-leagues-quests-profile`)
 
 ### Changed

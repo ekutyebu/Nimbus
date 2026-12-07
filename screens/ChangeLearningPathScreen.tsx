@@ -13,6 +13,10 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/types";
 import { useTheme } from "../contexts/ThemeContext";
 import { useUser } from "../contexts/UserContext";
+import {
+  computeAwsMasteryScore,
+  getMasteryLevelLabel,
+} from "../utils/masteryScore";
 
 const ChangeLearningPathScreen: React.FC = () => {
   const navigation =
@@ -22,6 +26,8 @@ const ChangeLearningPathScreen: React.FC = () => {
   const [selectedPath, setSelectedPath] = useState<"role" | "service" | null>(
     user?.mode ?? null
   );
+  const masteryScore = computeAwsMasteryScore(user?.xp ?? 0);
+  const masteryLevel = getMasteryLevelLabel(masteryScore);
 
   const handleChoose = async () => {
     if (!selectedPath) return;
@@ -51,6 +57,35 @@ const ChangeLearningPathScreen: React.FC = () => {
       </View>
 
       <ScrollView contentContainerStyle={styles.content}>
+        <View
+          style={[
+            styles.scoreCard,
+            { backgroundColor: colors.card, borderColor: colors.border },
+          ]}
+        >
+          <View style={styles.scoreHeader}>
+            <View>
+              <Text style={[styles.scoreTitle, { color: colors.text }]}>
+                AWS Mastery Score
+              </Text>
+              <Text style={[styles.scoreSub, { color: colors.textSecondary }]}>
+                {masteryLevel} • {user?.xp ?? 0} total XP
+              </Text>
+            </View>
+            <View style={styles.scorePill}>
+              <Text style={styles.scorePillText}>{masteryScore} / 100</Text>
+            </View>
+          </View>
+          <View style={[styles.scoreTrack, { backgroundColor: colors.border }]}>
+            <View
+              style={[
+                styles.scoreFill,
+                { width: `${Math.max(4, masteryScore)}%` },
+              ]}
+            />
+          </View>
+        </View>
+
         <Text style={[styles.sectionTitle, { color: colors.text }]}>
           Choose Your Learning Path
         </Text>
@@ -135,6 +170,49 @@ export default ChangeLearningPathScreen;
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  scoreCard: {
+    borderWidth: 1,
+    borderBottomWidth: 3,
+    borderRadius: 16,
+    padding: 14,
+    marginBottom: 18,
+  },
+  scoreHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 10,
+  },
+  scoreTitle: {
+    fontSize: 15,
+    fontWeight: "900",
+  },
+  scoreSub: {
+    fontSize: 12,
+    fontWeight: "600",
+    marginTop: 2,
+  },
+  scorePill: {
+    backgroundColor: "rgba(28, 176, 246, 0.16)",
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  scorePillText: {
+    color: "#1CB0F6",
+    fontSize: 13,
+    fontWeight: "900",
+  },
+  scoreTrack: {
+    height: 8,
+    borderRadius: 4,
+    overflow: "hidden",
+  },
+  scoreFill: {
+    height: "100%",
+    backgroundColor: "#1CB0F6",
+    borderRadius: 4,
+  },
   header: {
     flexDirection: "row",
     alignItems: "center",
