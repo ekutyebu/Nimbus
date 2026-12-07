@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import {
   View,
   Text,
@@ -24,6 +24,7 @@ import NimbusMascot from "../components/NimbusMascot";
 import ConfettiBurst from "../components/ConfettiBurst";
 import LessonCompleteOverlay from "../components/LessonCompleteOverlay";
 import { playFeedbackSound } from "../utils/soundUtils";
+import { speakText, stopSpeech } from "../utils/speechUtils";
 import { computeHeartRegen, formatCountdown } from "../utils/heartRegen";
 
 const MAX_HEARTS = 5;
@@ -56,6 +57,23 @@ const LessonPlayerScreen: React.FC = () => {
   const [showOutOfHeartsModal, setShowOutOfHeartsModal] = useState(false);
   const [showCompletionModal, setShowCompletionModal] = useState(false);
   const [xpEarned, setXpEarned] = useState(0);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [showBoosterSplash, setShowBoosterSplash] = useState(
+    () => (user?.boosters?.doubleXp ?? 0) > 0
+  );
+  const lessonStartRef = useRef(Date.now());
+
+  useEffect(() => {
+    if (!showBoosterSplash) return;
+    const t = setTimeout(() => setShowBoosterSplash(false), 1800);
+    return () => clearTimeout(t);
+  }, [showBoosterSplash]);
+
+  useEffect(() => {
+    return () => {
+      stopSpeech();
+    };
+  }, []);
 
   const rightOptions = useMemo(() => {
     const step = lesson?.content[currentStep];
@@ -192,6 +210,7 @@ const LessonPlayerScreen: React.FC = () => {
       setFinalAccuracy(score);
       const earnedXP = await completeLesson(lessonId, score);
       setXpEarned(earnedXP);
+      setElapsedSeconds(Math.max(1, Math.round((Date.now() - lessonStartRef.current) / 1000)));
       playFeedbackSound("complete", user?.soundEnabled ?? true);
       setShowCompletionModal(true);
     }
@@ -265,6 +284,42 @@ const LessonPlayerScreen: React.FC = () => {
         )}
 
         <Text style={[styles.title, { color: colors.text }]}>{lesson.title}</Text>
+
+        <View style={styles.promptMetaRow}>
+          {(lesson.difficulty === "hard" || currentStep === totalSteps - 1) && isInteractive && (
+            <View style={styles.hardPill}>
+              <Ionicons name="barbell" size={13} color="#FF4B4B" />
+              <Text style={styles.hardPillText}>HARD EXERCISE • +4 XP</Text>
+            </View>
+          )}
+
+          {(currentContent.question || currentContent.text) && (
+            <View style={styles.ttsRow}>
+              <TouchableOpacity
+                onPress={() =>
+                  speakText(currentContent.question || currentContent.text || "", {
+                    rate: 1.0,
+                  })
+                }
+                style={[styles.ttsBtn, { borderColor: colors.border, backgroundColor: colors.card }]}
+                accessibilityLabel="Listen to prompt"
+              >
+                <Ionicons name="volume-high" size={16} color="#1CB0F6" />
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() =>
+                  speakText(currentContent.question || currentContent.text || "", {
+                    rate: 0.65,
+                  })
+                }
+                style={[styles.ttsBtn, { borderColor: colors.border, backgroundColor: colors.card }]}
+                accessibilityLabel="Listen slowly"
+              >
+                <Text style={{ fontSize: 13 }}>🐢</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+        </View>
 
         {practiceMode && (
           <View style={styles.practicePill}>
@@ -582,18 +637,48 @@ const LessonPlayerScreen: React.FC = () => {
         </View>
       </Modal>
 
-      {/* Duolingo 2-Stage Lesson Complete + Streak Extended Overlay */}
+      {/* Duolingo 3-Stage Lesson Complete + Streak + Legendary Overlay */}
       <LessonCompleteOverlay
         visible={showCompletionModal}
         xpEarned={xpEarned}
         gemsEarned={calculateLessonGems(finalAccuracy)}
         accuracy={finalAccuracy}
         maxCombo={maxCombo}
+        durationSeconds={elapsedSeconds}
         streakDays={user?.streakDays ?? 1}
         streakFreezes={user?.boosters?.streakProtectors ?? 0}
         lessonTitle={lesson.title}
         onFinish={handleClose}
+        onStartLegendary={() => {
+          setShowCompletionModal(false);
+          navigation.replace("LessonPlayer", {
+            lessonId: lesson.lessonId,
+            practiceMode: true,
+          });
+        }}
       />
+
+      {/* 2x XP Booster Splash */}
+      <Modal
+        visible={showBoosterSplash}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowBoosterSplash(false)}
+      >
+        <TouchableOpacity
+          activeOpacity={1}
+          onPress={() => setShowBoosterSplash(false)}
+          style={styles.modalOverlay}
+        >
+          <View style={[styles.modalContent, { backgroundColor: colors.card, borderColor: "#CE82FF", borderWidth: 2 }]}>
+            <NimbusMascot
+              mood="celebrating"
+              message="2x XP Boost Active! Earn double XP for this AWS lesson!"
+              accentColor="#CE82FF"
+            />
+          </View>
+        </TouchableOpacity>
+      </Modal>
       <ConfettiBurst visible={showFeedback && isStepCorrect && comboCount >= 2} />
     </SafeAreaView>
   );
@@ -632,6 +717,43 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: "900",
     letterSpacing: 0.4,
+  },
+  promptMetaRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 12,
+    gap: 8,
+  },
+  hardPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    backgroundColor: "rgba(255, 75, 75, 0.14)",
+    borderColor: "#FF4B4B",
+    borderWidth: 1,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+  },
+  hardPillText: {
+    color: "#FF4B4B",
+    fontSize: 11,
+    fontWeight: "900",
+    letterSpacing: 0.4,
+  },
+  ttsRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
+  ttsBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    borderWidth: 1.5,
+    alignItems: "center",
+    justifyContent: "center",
   },
   textContent: {
     marginBottom: 20,

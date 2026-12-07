@@ -2,6 +2,13 @@
 
 All notable changes to **Nimbus** are documented in this file.
 
+## [Unreleased] - Duolingo Walkthrough Phase 2: Lesson Player Juice & 3-Stage Overlay (`feat/duo-lesson-juice`)
+
+### Added
+- `components/LessonFeedbackSheet.tsx`: Added **`EXPLAIN MY ANSWER`** button on correct answers to inspect AWS explanations inline.
+- `screens/LessonPlayerScreen.tsx`: Added 2x XP Booster splash on lesson start, **`HARD EXERCISE • +4 XP`** badge, Normal + Slow (`🐢`) TTS audio buttons on prompts, and lesson elapsed timer.
+- `components/LessonCompleteOverlay.tsx`: Added `TIME` stat card in Stage 1 and Stage 3 **"Prove you're a legend!" (`START +80 XP`)** challenge prompt.
+
 ## [Unreleased] - Duolingo Walkthrough Phase 1: Path, Streak Calendar & 5-Tab Navigation (`feat/duo-path-and-streak-modal`)
 
 ### Added

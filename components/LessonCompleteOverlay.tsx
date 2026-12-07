@@ -12,13 +12,21 @@ interface LessonCompleteOverlayProps {
   gemsEarned?: number;
   accuracy: number;
   maxCombo: number;
+  durationSeconds?: number;
   streakDays: number;
   streakFreezes?: number;
   lessonTitle: string;
   onFinish: () => void;
+  onStartLegendary?: () => void;
 }
 
 const WEEK_DAYS = ["M", "T", "W", "T", "F", "S", "S"];
+
+const formatDuration = (secs: number): string => {
+  const mins = Math.floor(secs / 60);
+  const rem = secs % 60;
+  return `${mins}:${rem < 10 ? "0" : ""}${rem}`;
+};
 
 const LessonCompleteOverlay: React.FC<LessonCompleteOverlayProps> = ({
   visible,
@@ -26,13 +34,15 @@ const LessonCompleteOverlay: React.FC<LessonCompleteOverlayProps> = ({
   gemsEarned = 0,
   accuracy,
   maxCombo,
+  durationSeconds = 0,
   streakDays,
   streakFreezes = 0,
   lessonTitle,
   onFinish,
+  onStartLegendary,
 }) => {
   const { colors } = useTheme();
-  const [stage, setStage] = useState<"summary" | "streak">("summary");
+  const [stage, setStage] = useState<"summary" | "streak" | "legendary">("summary");
 
   useEffect(() => {
     if (visible) {
@@ -136,6 +146,22 @@ const LessonCompleteOverlay: React.FC<LessonCompleteOverlayProps> = ({
                     </Text>
                   </View>
                 )}
+
+                {durationSeconds > 0 && (
+                  <View
+                    style={[
+                      styles.statBox,
+                      { backgroundColor: colors.background, borderColor: "#CE82FF" },
+                    ]}
+                  >
+                    <Text style={[styles.statLabel, { color: "#CE82FF" }]}>
+                      TIME
+                    </Text>
+                    <Text style={[styles.statValue, { color: colors.text }]}>
+                      ⏱ {formatDuration(durationSeconds)}
+                    </Text>
+                  </View>
+                )}
               </View>
 
               <View style={styles.buttonWrap}>
@@ -145,6 +171,8 @@ const LessonCompleteOverlay: React.FC<LessonCompleteOverlayProps> = ({
                   onPress={() => {
                     if (streakDays > 0) {
                       setStage("streak");
+                    } else if (onStartLegendary) {
+                      setStage("legendary");
                     } else {
                       onFinish();
                     }
@@ -152,7 +180,7 @@ const LessonCompleteOverlay: React.FC<LessonCompleteOverlayProps> = ({
                 />
               </View>
             </>
-          ) : (
+          ) : stage === "streak" ? (
             <>
               <View style={styles.flameCircle}>
                 <Ionicons name="flame" size={56} color="#FF9900" />
@@ -212,6 +240,38 @@ const LessonCompleteOverlay: React.FC<LessonCompleteOverlayProps> = ({
                 <DuolingoButton
                   title="Continue"
                   variant="accent"
+                  onPress={() => {
+                    if (onStartLegendary) {
+                      setStage("legendary");
+                    } else {
+                      onFinish();
+                    }
+                  }}
+                />
+              </View>
+            </>
+          ) : (
+            <>
+              <View style={[styles.flameCircle, { backgroundColor: "rgba(255, 200, 0, 0.18)" }]}>
+                <Ionicons name="trophy" size={56} color="#FFC800" />
+              </View>
+              <Text style={[styles.title, { color: colors.text }]}>
+                Prove you're a legend!
+              </Text>
+              <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
+                Up the stakes on "{lessonTitle}" to earn Legendary status and +80 bonus XP!
+              </Text>
+              <View style={[styles.buttonWrap, { gap: 10 }]}>
+                <DuolingoButton
+                  title="START +80 XP"
+                  variant="accent"
+                  onPress={() => {
+                    onStartLegendary?.();
+                  }}
+                />
+                <DuolingoButton
+                  title="MAYBE LATER"
+                  variant="secondary"
                   onPress={onFinish}
                 />
               </View>
