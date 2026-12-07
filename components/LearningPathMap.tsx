@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import Animated, {
   useSharedValue,
@@ -11,7 +11,6 @@ import Animated, {
 import * as Haptics from "expo-haptics";
 import { Lesson } from "../types/lesson";
 import { useTheme } from "../contexts/ThemeContext";
-import NimbusMascot from "./NimbusMascot";
 import UnitGuidebookModal from "./UnitGuidebookModal";
 
 interface LearningPathMapProps {
@@ -22,24 +21,45 @@ interface LearningPathMapProps {
   showMascot?: boolean;
 }
 
-const SNAKE_OFFSETS = [0, -48, -74, -48, 0, 48, 74, 48];
+const SNAKE_OFFSETS = [0, -44, -70, -44, 0, 44, 70, 44];
 const UNIT_SIZE = 5;
 
 const UNIT_COLORS = [
-  { bg: "#FF9900", lip: "#CC7A00" },
-  { bg: "#0073BB", lip: "#005276" },
-  { bg: "#232F3E", lip: "#141B24" },
-  { bg: "#1D8102", lip: "#145A01" },
+  { bg: "#1CB0F6", lip: "#1899D6" }, // Duolingo Sky Blue
+  { bg: "#B82B78", lip: "#911D5D" }, // Duolingo Magenta Plum
+  { bg: "#58CC02", lip: "#46A302" }, // Duolingo Green
+  { bg: "#FF9600", lip: "#D97706" }, // Duolingo Orange
+  { bg: "#C47835", lip: "#9E5D22" }, // Duolingo Bronze
+];
+
+const NODE_ICONS: (keyof typeof Ionicons.glyphMap)[] = [
+  "star",
+  "book",
+  "headset",
+  "barbell",
+  "videocam",
+];
+
+const UNIT_CHARACTERS: {
+  icon: keyof typeof Ionicons.glyphMap;
+  propIcon: keyof typeof Ionicons.glyphMap;
+  accent: string;
+}[] = [
+  { icon: "cloud", propIcon: "flame", accent: "#FF9600" },
+  { icon: "person", propIcon: "water", accent: "#1CB0F6" },
+  { icon: "cafe", propIcon: "hardware-chip", accent: "#58CC02" },
+  { icon: "bicycle", propIcon: "flash", accent: "#CE82FF" },
+  { icon: "shield-checkmark", propIcon: "sparkles", accent: "#FFC800" },
 ];
 
 const PulsingRing: React.FC<{ color: string }> = ({ color }) => {
   const scale = useSharedValue(1);
-  const opacity = useSharedValue(0.7);
+  const opacity = useSharedValue(0.75);
 
   useEffect(() => {
     scale.value = withRepeat(
       withSequence(
-        withTiming(1.22, { duration: 900 }),
+        withTiming(1.18, { duration: 900 }),
         withTiming(1, { duration: 900 })
       ),
       -1,
@@ -47,8 +67,8 @@ const PulsingRing: React.FC<{ color: string }> = ({ color }) => {
     );
     opacity.value = withRepeat(
       withSequence(
-        withTiming(0.2, { duration: 900 }),
-        withTiming(0.7, { duration: 900 })
+        withTiming(0.25, { duration: 900 }),
+        withTiming(0.75, { duration: 900 })
       ),
       -1,
       false
@@ -73,11 +93,9 @@ const LearningPathMap: React.FC<LearningPathMapProps> = ({
   isLessonCompleted,
   onSelectLesson,
   onSelectAdventure,
-  showMascot = false,
 }) => {
   const { theme, colors } = useTheme();
   const isDark = theme === "dark";
-  const [selectedUnitFilter, setSelectedUnitFilter] = useState<number | null>(null);
   const [guidebookUnitIndex, setGuidebookUnitIndex] = useState<number | null>(null);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
 
@@ -91,11 +109,6 @@ const LearningPathMap: React.FC<LearningPathMapProps> = ({
       docsUrl: slice.find((l) => l.sourceUrl)?.sourceUrl,
     });
   }
-
-  const visibleUnits =
-    selectedUnitFilter === null
-      ? units
-      : units.filter((u) => u.unitIndex === selectedUnitFilter);
 
   const activeGuidebookUnit =
     guidebookUnitIndex !== null
@@ -114,75 +127,30 @@ const LearningPathMap: React.FC<LearningPathMapProps> = ({
 
   return (
     <View style={styles.container}>
-      {units.length > 1 && (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.unitTabsRow}
-        >
-          <TouchableOpacity
-            onPress={() => setSelectedUnitFilter(null)}
-            style={[
-              styles.unitTabPill,
-              {
-                backgroundColor: selectedUnitFilter === null ? "#FF9900" : colors.card,
-                borderColor: selectedUnitFilter === null ? "#CC7A00" : colors.border,
-              },
-            ]}
-          >
-            <Text
-              style={[
-                styles.unitTabText,
-                { color: selectedUnitFilter === null ? "#111A24" : colors.textSecondary },
-              ]}
-            >
-              All Units ({units.length})
-            </Text>
-          </TouchableOpacity>
-          {units.map((u) => {
-            const active = selectedUnitFilter === u.unitIndex;
-            return (
-              <TouchableOpacity
-                key={`tab-${u.unitIndex}`}
-                onPress={() => setSelectedUnitFilter(u.unitIndex)}
-                style={[
-                  styles.unitTabPill,
-                  {
-                    backgroundColor: active ? "#FF9900" : colors.card,
-                    borderColor: active ? "#CC7A00" : colors.border,
-                  },
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.unitTabText,
-                    { color: active ? "#111A24" : colors.textSecondary },
-                  ]}
-                >
-                  Unit {u.unitIndex}: {u.service}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
-      )}
-
-      {visibleUnits.map((unit) => {
+      {units.map((unit) => {
         const unitPalette = UNIT_COLORS[(unit.unitIndex - 1) % UNIT_COLORS.length];
+        const characterSpec =
+          UNIT_CHARACTERS[(unit.unitIndex - 1) % UNIT_CHARACTERS.length];
+        const completedInUnit = unit.lessons.filter((l) =>
+          isLessonCompleted(l.lessonId)
+        ).length;
+        const unitHasActiveOrDone = unit.lessons.some(
+          (l) => isLessonCompleted(l.lessonId) || l.lessonId === activeLessonId
+        );
+        const earnedStars = Math.min(
+          3,
+          Math.floor((completedInUnit / Math.max(1, unit.lessons.length)) * 3)
+        );
+        const characterOnRight = unit.unitIndex % 2 === 1;
+        const showJumpHere =
+          unit.unitIndex > 1 &&
+          unit.lessons[0] &&
+          !isLessonCompleted(unit.lessons[0].lessonId) &&
+          unit.lessons[0].lessonId !== activeLessonId;
 
         return (
           <View key={`unit-${unit.unitIndex}`} style={styles.unitSection}>
-            {unit.unitIndex > 1 && selectedUnitFilter === null && (
-              <View style={styles.unitDividerRow}>
-                <View style={[styles.unitDividerLine, { backgroundColor: colors.border }]} />
-                <Text style={[styles.unitDividerText, { color: colors.textSecondary }]}>
-                  UNIT {unit.unitIndex}
-                </Text>
-                <View style={[styles.unitDividerLine, { backgroundColor: colors.border }]} />
-              </View>
-            )}
-
-            {/* Duolingo Unit Header Banner with Guidebook Button */}
+            {/* Duolingo Unit Header Banner with right-side Guidebook compartment */}
             <View
               style={[
                 styles.unitBanner,
@@ -192,59 +160,121 @@ const LearningPathMap: React.FC<LearningPathMapProps> = ({
                 },
               ]}
             >
-              <View style={{ flex: 1 }}>
+              <View style={styles.unitBannerTextCol}>
                 <Text style={styles.unitLabel}>
                   SECTION 1, UNIT {unit.unitIndex}
                 </Text>
-                <Text style={styles.unitTitle}>
-                  {unit.service} Mastery • {unit.lessons.length} Lessons
+                <Text style={styles.unitTitle} numberOfLines={1}>
+                  Master {unit.service}
                 </Text>
               </View>
               <TouchableOpacity
                 onPress={() => setGuidebookUnitIndex(unit.unitIndex)}
-                style={styles.guidebookBtn}
+                style={styles.guidebookCompartment}
                 accessibilityLabel="Open Unit Guidebook"
               >
-                <Ionicons name="book-outline" size={18} color="#FFFFFF" />
-                <Text style={styles.guidebookBtnText}>GUIDEBOOK</Text>
+                <Ionicons name="reader-outline" size={24} color="#FFFFFF" />
               </TouchableOpacity>
             </View>
 
-            {showMascot && unit.unitIndex === 1 && (
-              <View style={styles.mascotContainer}>
-                <NimbusMascot
-                  message={`Tap START to continue your ${unit.service} path!`}
-                  accentColor={unitPalette.bg}
-                />
+            {/* Duolingo Jump Here (>>) centered directly under locked unit banner */}
+            {showJumpHere && (
+              <View style={styles.jumpHereWrap}>
+                <TouchableOpacity
+                  onPress={() => onSelectLesson(unit.lessons[0])}
+                  activeOpacity={0.85}
+                  style={[
+                    styles.jumpHereBtn,
+                    {
+                      backgroundColor: unitPalette.bg,
+                      borderBottomColor: unitPalette.lip,
+                    },
+                  ]}
+                  accessibilityLabel={`Jump to ${unit.service} Unit ${unit.unitIndex}`}
+                >
+                  <Ionicons name="play-forward" size={24} color="#FFFFFF" />
+                </TouchableOpacity>
               </View>
             )}
 
-            {/* Duolingo JUMP HERE? fast-forward button on locked future units */}
-            {unit.unitIndex > 1 &&
-              unit.lessons[0] &&
-              !isLessonCompleted(unit.lessons[0].lessonId) &&
-              unit.lessons[0].lessonId !== activeLessonId && (
-                <View style={styles.jumpHereWrap}>
+            {/* Winding Path Column + Side Character Mascot */}
+            <View style={styles.nodesColumn}>
+              {/* Side Character Illustration with 3-Star Mastery */}
+              <View
+                pointerEvents="none"
+                style={[
+                  styles.sideCharacterBox,
+                  characterOnRight ? styles.sideRight : styles.sideLeft,
+                ]}
+              >
+                <View
+                  style={[
+                    styles.characterCircle,
+                    {
+                      backgroundColor: unitHasActiveOrDone
+                        ? isDark
+                          ? "#1E293B"
+                          : "#F1F5F9"
+                        : isDark
+                        ? "#17202E"
+                        : "#F3F4F6",
+                      borderColor: unitHasActiveOrDone
+                        ? `${unitPalette.bg}55`
+                        : isDark
+                        ? "#263238"
+                        : "#E5E7EB",
+                    },
+                  ]}
+                >
+                  <Ionicons
+                    name={characterSpec.icon}
+                    size={42}
+                    color={
+                      unitHasActiveOrDone
+                        ? unitPalette.bg
+                        : isDark
+                        ? "#475569"
+                        : "#CBD5E1"
+                    }
+                  />
                   <View
                     style={[
-                      styles.jumpHerePill,
-                      { backgroundColor: colors.card, borderColor: colors.border },
+                      styles.characterPropBadge,
+                      {
+                        backgroundColor: unitHasActiveOrDone
+                          ? characterSpec.accent
+                          : isDark
+                          ? "#334155"
+                          : "#E2E8F0",
+                      },
                     ]}
                   >
-                    <Text style={styles.jumpHereText}>⚡ JUMP HERE?</Text>
+                    <Ionicons
+                      name={characterSpec.propIcon}
+                      size={14}
+                      color={unitHasActiveOrDone ? "#FFFFFF" : "#94A3B8"}
+                    />
                   </View>
-                  <TouchableOpacity
-                    onPress={() => onSelectLesson(unit.lessons[0])}
-                    style={styles.jumpHereBtn}
-                    accessibilityLabel={`Jump to ${unit.service} Unit ${unit.unitIndex}`}
-                  >
-                    <Ionicons name="play-forward" size={24} color="#FFFFFF" />
-                  </TouchableOpacity>
                 </View>
-              )}
 
-            {/* Winding Nodes */}
-            <View style={styles.nodesColumn}>
+                <View style={styles.starsRow}>
+                  {[0, 1, 2].map((starIdx) => (
+                    <Ionicons
+                      key={starIdx}
+                      name="star"
+                      size={15}
+                      color={
+                        starIdx < earnedStars
+                          ? "#FFC800"
+                          : isDark
+                          ? "#334155"
+                          : "#E2E8F0"
+                      }
+                    />
+                  ))}
+                </View>
+              </View>
+
               {unit.lessons.map((lesson, lessonIdxInUnit) => {
                 const idx = globalNodeIndex++;
                 const offset = SNAKE_OFFSETS[idx % SNAKE_OFFSETS.length];
@@ -266,29 +296,43 @@ const LearningPathMap: React.FC<LearningPathMapProps> = ({
                   : isCurrent
                   ? unitPalette.bg
                   : isDark
-                  ? "#1B263B"
-                  : "#E5E7EB";
+                  ? "#2B3945"
+                  : "#E5E5E5";
                 const nodeLip = completed
                   ? "#D9A400"
                   : isCurrent
                   ? unitPalette.lip
                   : isDark
-                  ? "#0F172A"
-                  : "#CBD5E1";
+                  ? "#1D2832"
+                  : "#CECECE";
+
+                const iconName: keyof typeof Ionicons.glyphMap = completed
+                  ? "checkmark"
+                  : isCurrent
+                  ? "star"
+                  : isLocked
+                  ? "lock-closed"
+                  : NODE_ICONS[lessonIdxInUnit % NODE_ICONS.length];
 
                 return (
                   <View
                     key={lesson.lessonId}
                     style={[
                       styles.nodeWrapper,
-                      { transform: [{ translateX: offset }], zIndex: isPopoverOpen ? 30 : 1 },
+                      {
+                        transform: [{ translateX: offset }],
+                        zIndex: isPopoverOpen ? 30 : 1,
+                      },
                     ]}
                   >
                     {isCurrent && !isPopoverOpen && (
-                      <View style={styles.startPill}>
-                        <Text style={[styles.startPillText, { color: unitPalette.bg }]}>
-                          START
-                        </Text>
+                      <View style={styles.startPillWrap}>
+                        <View style={styles.startPill}>
+                          <Text style={[styles.startPillText, { color: unitPalette.bg }]}>
+                            START
+                          </Text>
+                        </View>
+                        <View style={styles.startPillPointer} />
                       </View>
                     )}
 
@@ -310,64 +354,26 @@ const LearningPathMap: React.FC<LearningPathMapProps> = ({
                           {
                             backgroundColor: nodeBg,
                             borderBottomColor: nodeLip,
+                            borderTopColor:
+                              completed || isCurrent
+                                ? "rgba(255,255,255,0.28)"
+                                : "transparent",
                           },
                         ]}
                       >
                         <Ionicons
-                          name={
-                            completed
-                              ? "checkmark"
-                              : isCurrent
-                              ? "star"
-                              : isLocked
-                              ? "lock-closed"
-                              : "play"
-                          }
-                          size={26}
+                          name={iconName}
+                          size={28}
                           color={
                             completed || isCurrent
                               ? "#FFFFFF"
                               : isDark
-                              ? "#94A3B8"
-                              : "#64748B"
+                              ? "#64748B"
+                              : "#AFAFAF"
                           }
                         />
                       </TouchableOpacity>
                     </View>
-
-                    {/* Mini sub-lesson dots inside each circle's track */}
-                    <View style={styles.miniDotsRow}>
-                      {Array.from({ length: miniPartsCount }).map((_, dotIdx) => {
-                        const dotFilled = completed || (isCurrent && dotIdx === 0);
-                        return (
-                          <View
-                            key={dotIdx}
-                            style={[
-                              styles.miniDot,
-                              {
-                                backgroundColor: dotFilled
-                                  ? completed
-                                    ? "#FFC800"
-                                    : unitPalette.bg
-                                  : isDark
-                                  ? "#334155"
-                                  : "#CBD5E1",
-                              },
-                            ]}
-                          />
-                        );
-                      })}
-                    </View>
-
-                    <Text
-                      numberOfLines={2}
-                      style={[
-                        styles.nodeTitle,
-                        { color: isLocked ? colors.textSecondary : colors.text },
-                      ]}
-                    >
-                      {lesson.title}
-                    </Text>
 
                     {/* Duolingo Floating Start/XP Popover Tab */}
                     {isPopoverOpen && (
@@ -375,12 +381,8 @@ const LearningPathMap: React.FC<LearningPathMapProps> = ({
                         style={[
                           styles.popoverCard,
                           {
-                            backgroundColor: isLocked
-                              ? colors.card
-                              : unitPalette.bg,
-                            borderColor: isLocked
-                              ? colors.border
-                              : unitPalette.lip,
+                            backgroundColor: isLocked ? colors.card : unitPalette.bg,
+                            borderColor: isLocked ? colors.border : unitPalette.lip,
                             transform: [{ translateX: -offset * 0.65 }],
                           },
                         ]}
@@ -404,7 +406,7 @@ const LearningPathMap: React.FC<LearningPathMapProps> = ({
                           ]}
                         >
                           Lesson {lessonIdxInUnit + 1} of {unit.lessons.length} •{" "}
-                          {miniPartsCount} mini-steps
+                          {miniPartsCount} steps
                         </Text>
 
                         {isLocked ? (
@@ -475,24 +477,22 @@ const LearningPathMap: React.FC<LearningPathMapProps> = ({
                 );
               })}
 
-              {/* Duolingo Unit Treasure Chest / Hands-On Adventure Milestone */}
+              {/* Duolingo Unit Treasure Chest */}
               {onSelectAdventure && (
                 <View style={styles.chestWrapper}>
                   <TouchableOpacity
                     onPress={() => onSelectAdventure(unit.service.toLowerCase())}
+                    accessibilityLabel={`Open ${unit.service} Sandbox Treasure`}
                     style={[
                       styles.chestNode,
                       {
-                        backgroundColor: isDark ? "#232F3E" : "#FFFFFF",
-                        borderColor: "#FF9900",
+                        backgroundColor: isDark ? "#232F3E" : "#FFF8E7",
+                        borderColor: "#E5A50A",
                       },
                     ]}
                   >
-                    <Ionicons name="gift" size={26} color="#FF9900" />
+                    <Ionicons name="gift" size={26} color="#FF9600" />
                   </TouchableOpacity>
-                  <Text style={[styles.chestLabel, { color: colors.textSecondary }]}>
-                    {unit.service} Sandbox Adventure
-                  </Text>
                 </View>
               )}
             </View>
@@ -522,108 +522,131 @@ export default LearningPathMap;
 
 const styles = StyleSheet.create({
   container: {
-    paddingBottom: 40,
-  },
-  unitTabsRow: {
-    gap: 8,
-    paddingBottom: 14,
-  },
-  unitTabPill: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderBottomWidth: 3,
-  },
-  unitTabText: {
-    fontSize: 12,
-    fontWeight: "800",
+    paddingBottom: 48,
   },
   unitSection: {
-    marginBottom: 28,
+    marginBottom: 24,
   },
   unitBanner: {
     borderRadius: 16,
+    flexDirection: "row",
+    alignItems: "stretch",
+    borderBottomWidth: 4,
+    marginBottom: 18,
+    overflow: "hidden",
+  },
+  unitBannerTextCol: {
+    flex: 1,
     paddingHorizontal: 18,
     paddingVertical: 14,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    borderBottomWidth: 4,
-    marginBottom: 22,
-    gap: 12,
+    justifyContent: "center",
   },
   unitLabel: {
-    color: "rgba(255,255,255,0.88)",
+    color: "rgba(255,255,255,0.86)",
     fontSize: 12,
     fontWeight: "800",
-    letterSpacing: 0.9,
+    letterSpacing: 0.7,
+    textTransform: "uppercase",
   },
   unitTitle: {
     color: "#FFFFFF",
-    fontSize: 17,
-    fontWeight: "800",
+    fontSize: 18,
+    fontWeight: "900",
     marginTop: 2,
   },
-  guidebookBtn: {
-    flexDirection: "row",
-    paddingHorizontal: 12,
-    height: 38,
-    borderRadius: 12,
-    backgroundColor: "rgba(0,0,0,0.22)",
-    borderBottomWidth: 3,
-    borderBottomColor: "rgba(0,0,0,0.28)",
+  guidebookCompartment: {
+    width: 60,
     alignItems: "center",
     justifyContent: "center",
-    gap: 6,
+    borderLeftWidth: 1.5,
+    borderLeftColor: "rgba(0,0,0,0.14)",
   },
-  guidebookBtnText: {
-    color: "#FFFFFF",
-    fontSize: 11,
-    fontWeight: "900",
-    letterSpacing: 0.5,
-  },
-  unitDividerRow: {
-    flexDirection: "row",
+  jumpHereWrap: {
     alignItems: "center",
-    marginBottom: 16,
-    gap: 10,
+    marginBottom: 14,
   },
-  unitDividerLine: {
-    flex: 1,
-    height: 2,
-    opacity: 0.5,
-  },
-  unitDividerText: {
-    fontSize: 12,
-    fontWeight: "900",
-    letterSpacing: 1,
-  },
-  mascotContainer: {
-    marginBottom: 12,
-    paddingHorizontal: 4,
+  jumpHereBtn: {
+    width: 72,
+    height: 62,
+    borderRadius: 36,
+    borderBottomWidth: 7,
+    alignItems: "center",
+    justifyContent: "center",
   },
   nodesColumn: {
+    position: "relative",
     alignItems: "center",
-    gap: 20,
+    gap: 16,
+    paddingVertical: 4,
+  },
+  sideCharacterBox: {
+    position: "absolute",
+    top: 86,
+    alignItems: "center",
+    zIndex: 0,
+  },
+  sideRight: {
+    right: 10,
+  },
+  sideLeft: {
+    left: 10,
+  },
+  characterCircle: {
+    width: 84,
+    height: 84,
+    borderRadius: 42,
+    borderWidth: 2,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  characterPropBadge: {
+    position: "absolute",
+    right: 2,
+    bottom: 2,
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 2,
+    borderColor: "#FFFFFF",
+  },
+  starsRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    marginTop: 6,
   },
   nodeWrapper: {
     alignItems: "center",
-    width: 150,
+    width: 110,
+  },
+  startPillWrap: {
+    alignItems: "center",
+    marginBottom: 4,
   },
   startPill: {
     backgroundColor: "#FFFFFF",
     paddingHorizontal: 14,
-    paddingVertical: 5,
+    paddingVertical: 6,
     borderRadius: 12,
-    marginBottom: 8,
     borderWidth: 2,
     borderColor: "#E5E7EB",
     shadowColor: "#000",
-    shadowOpacity: 0.18,
+    shadowOpacity: 0.14,
     shadowOffset: { width: 0, height: 2 },
     shadowRadius: 4,
     elevation: 4,
+  },
+  startPillPointer: {
+    width: 10,
+    height: 10,
+    backgroundColor: "#FFFFFF",
+    borderRightWidth: 2,
+    borderBottomWidth: 2,
+    borderColor: "#E5E7EB",
+    transform: [{ rotate: "45deg" }],
+    marginTop: -6,
   },
   startPillText: {
     fontSize: 12,
@@ -631,48 +654,31 @@ const styles = StyleSheet.create({
     letterSpacing: 0.8,
   },
   circleContainer: {
-    width: 78,
-    height: 78,
+    width: 82,
+    height: 74,
     alignItems: "center",
     justifyContent: "center",
   },
   pulseRing: {
     position: "absolute",
-    width: 82,
-    height: 82,
-    borderRadius: 41,
-    borderWidth: 3,
+    width: 86,
+    height: 76,
+    borderRadius: 43,
+    borderWidth: 4,
   },
   nodeCircle: {
-    width: 70,
-    height: 70,
-    borderRadius: 35,
+    width: 72,
+    height: 64,
+    borderRadius: 36,
     alignItems: "center",
     justifyContent: "center",
-    borderBottomWidth: 5,
+    borderBottomWidth: 7,
+    borderTopWidth: 2,
     shadowColor: "#000",
-    shadowOpacity: 0.22,
-    shadowOffset: { width: 0, height: 4 },
-    shadowRadius: 5,
-    elevation: 5,
-  },
-  nodeTitle: {
-    fontSize: 13,
-    fontWeight: "700",
-    textAlign: "center",
-    marginTop: 6,
-  },
-  miniDotsRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 5,
-    marginTop: 6,
-  },
-  miniDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 4,
+    shadowOpacity: 0.16,
+    shadowOffset: { width: 0, height: 3 },
+    shadowRadius: 4,
+    elevation: 4,
   },
   popoverCard: {
     width: 230,
@@ -712,46 +718,14 @@ const styles = StyleSheet.create({
   },
   chestWrapper: {
     alignItems: "center",
-    marginTop: 6,
+    marginTop: 4,
   },
   chestNode: {
-    width: 62,
-    height: 62,
-    borderRadius: 18,
+    width: 64,
+    height: 56,
+    borderRadius: 16,
     borderWidth: 2,
     borderBottomWidth: 5,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  chestLabel: {
-    fontSize: 12,
-    fontWeight: "700",
-    marginTop: 6,
-  },
-  jumpHereWrap: {
-    alignItems: "center",
-    marginBottom: 18,
-  },
-  jumpHerePill: {
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderRadius: 10,
-    borderWidth: 1.5,
-    marginBottom: 8,
-  },
-  jumpHereText: {
-    fontSize: 11,
-    fontWeight: "900",
-    color: "#FF9900",
-    letterSpacing: 0.6,
-  },
-  jumpHereBtn: {
-    width: 64,
-    height: 60,
-    borderRadius: 32,
-    backgroundColor: "#FF9900",
-    borderBottomWidth: 5,
-    borderBottomColor: "#CC7A00",
     alignItems: "center",
     justifyContent: "center",
   },
