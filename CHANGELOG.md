@@ -2,6 +2,16 @@
 
 All notable changes to **Nimbus** are documented in this file.
 
+## [Unreleased] - Duolingo Walkthrough Phase 1: Path, Streak Calendar & 5-Tab Navigation (`feat/duo-path-and-streak-modal`)
+
+### Added
+- `components/StreakCalendarModal.tsx`: Interactive Duolingo-style Streak Calendar modal (`PERSONAL` / `FRIENDS` tabs, monthly streak calendar, Freeze status, Streak Goal bar, and Streak Society card) opened by tapping the 🔥 streak counter in `TopResourceBar`.
+
+### Changed
+- `components/TopResourceBar.tsx` & `screens/DashboardScreen.tsx`: Removed the top-bar notification bell so all notifications and activity updates live in the **Feed** tab; added a floating scroll-to-top/active button on the Home path.
+- `components/LearningPathMap.tsx`: Added **`JUMP HERE?`** (`>>`) test-out nodes on locked future units and a Gold **`LEGENDARY +80 XP`** option on completed lesson popovers.
+- `navigation/MainApp.tsx`: Streamlined the mobile bottom tab bar to 5 clean tabs (`Learn`, `Quests`, `Leagues`, `Feed` with heart icon, and `More` popup menu housing Practice Hub, Profile, AWS Stories & Radio, and Super Nimbus).
+
 ## [Unreleased] - AWS Lambda Backend Support & Deploy Guide (`feat/aws-lambda-backend`)
 
 ### Added

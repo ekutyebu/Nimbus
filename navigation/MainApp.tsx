@@ -1,7 +1,15 @@
 import React, { useState } from "react";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { Ionicons } from "@expo/vector-icons";
-import { Platform, View, StyleSheet, useWindowDimensions } from "react-native";
+import {
+  Platform,
+  View,
+  Text,
+  TouchableOpacity,
+  Modal,
+  StyleSheet,
+  useWindowDimensions,
+} from "react-native";
 import { useNavigation } from "@react-navigation/native";
 
 import DashboardScreen from "../screens/DashboardScreen";
@@ -21,6 +29,7 @@ const MainApp: React.FC = () => {
   const { width } = useWindowDimensions();
   const navigation = useNavigation<any>();
   const [activeTab, setActiveTab] = useState<MainTabName>("Learn");
+  const [moreMenuVisible, setMoreMenuVisible] = useState(false);
 
   const isDesktopWeb = width >= 900;
   const isCompactSidebar = width < 1160;
@@ -97,8 +106,12 @@ const MainApp: React.FC = () => {
                   duoColor = "#FF9600";
                   break;
                 case "Feed":
-                  iconName = focused ? "notifications" : "notifications-outline";
+                  iconName = focused ? "heart" : "heart-outline";
                   duoColor = "#FF4B4B";
+                  break;
+                case "More":
+                  iconName = "ellipsis-horizontal-circle";
+                  duoColor = "#CE82FF";
                   break;
                 case "Profile":
                   iconName = focused ? "person" : "person-outline";
@@ -137,9 +150,9 @@ const MainApp: React.FC = () => {
             options={{ tabBarAccessibilityLabel: "Learn" }}
           />
           <Tab.Screen
-            name="Practice"
-            component={LessonsListScreen}
-            options={{ tabBarAccessibilityLabel: "Practice" }}
+            name="Quests"
+            component={QuestsScreen}
+            options={{ tabBarAccessibilityLabel: "Quests" }}
           />
           <Tab.Screen
             name="Leagues"
@@ -147,27 +160,103 @@ const MainApp: React.FC = () => {
             options={{ tabBarAccessibilityLabel: "Leagues" }}
           />
           <Tab.Screen
-            name="Quests"
-            component={QuestsScreen}
-            options={{ tabBarAccessibilityLabel: "Quests" }}
-          />
-          <Tab.Screen
             name="Feed"
             component={FeedScreen}
             options={{ tabBarAccessibilityLabel: "Feed" }}
           />
           <Tab.Screen
+            name="More"
+            component={LessonsListScreen}
+            options={{
+              tabBarAccessibilityLabel: "More",
+              tabBarButton: (props: any) => (
+                <TouchableOpacity
+                  {...props}
+                  onPress={() => setMoreMenuVisible(true)}
+                />
+              ),
+            }}
+          />
+          <Tab.Screen
+            name="Practice"
+            component={LessonsListScreen}
+            options={{ tabBarButton: () => null, tabBarItemStyle: { display: "none" } }}
+          />
+          <Tab.Screen
             name="Profile"
             component={ProfileScreen}
-            options={{ tabBarAccessibilityLabel: "Profile" }}
+            options={{ tabBarButton: () => null, tabBarItemStyle: { display: "none" } }}
           />
           <Tab.Screen
             name="Subscription"
             component={SubscriptionScreen}
-            options={{ tabBarAccessibilityLabel: "Subscription" }}
+            options={{ tabBarButton: () => null, tabBarItemStyle: { display: "none" } }}
           />
         </Tab.Navigator>
       </View>
+
+      {/* Duolingo-style "..." More Menu Sheet */}
+      <Modal
+        visible={moreMenuVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setMoreMenuVisible(false)}
+      >
+        <TouchableOpacity
+          style={styles.moreOverlay}
+          activeOpacity={1}
+          onPress={() => setMoreMenuVisible(false)}
+        >
+          <View
+            style={[
+              styles.moreSheet,
+              { backgroundColor: colors.card, borderColor: colors.border },
+            ]}
+          >
+            {[
+              {
+                label: "Practice Hub",
+                icon: "barbell" as const,
+                color: "#1CB0F6",
+                onPress: () => handleSelectTab("Practice"),
+              },
+              {
+                label: "Profile & Badges",
+                icon: "person" as const,
+                color: "#CE82FF",
+                onPress: () => handleSelectTab("Profile"),
+              },
+              {
+                label: "AWS Stories & Radio",
+                icon: "chatbubbles" as const,
+                color: "#58CC02",
+                onPress: () => navigation.navigate("StoryAudio", { mode: "story" }),
+              },
+              {
+                label: "Super Nimbus",
+                icon: "sparkles" as const,
+                color: "#2B70C9",
+                onPress: () => handleSelectTab("Subscription"),
+              },
+            ].map((item) => (
+              <TouchableOpacity
+                key={item.label}
+                style={[styles.moreRow, { borderBottomColor: colors.border }]}
+                onPress={() => {
+                  setMoreMenuVisible(false);
+                  item.onPress();
+                }}
+              >
+                <View style={[styles.moreIconBox, { backgroundColor: `${item.color}22` }]}>
+                  <Ionicons name={item.icon} size={20} color={item.color} />
+                </View>
+                <Text style={[styles.moreLabel, { color: colors.text }]}>{item.label}</Text>
+                <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
+              </TouchableOpacity>
+            ))}
+          </View>
+        </TouchableOpacity>
+      </Modal>
     </View>
   );
 };
@@ -187,5 +276,37 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
+  },
+  moreOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.45)",
+    justifyContent: "flex-end",
+    padding: 14,
+    paddingBottom: 78,
+  },
+  moreSheet: {
+    borderRadius: 18,
+    borderWidth: 1.5,
+    overflow: "hidden",
+  },
+  moreRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+    gap: 12,
+  },
+  moreIconBox: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  moreLabel: {
+    flex: 1,
+    fontSize: 15,
+    fontWeight: "700",
   },
 });

@@ -1,15 +1,17 @@
-import React from "react";
+import React, { useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import FontAwesome5 from "react-native-vector-icons/FontAwesome5";
 import { useTheme } from "../contexts/ThemeContext";
 import HeartsDisplay from "./HeartsDisplay";
+import StreakCalendarModal from "./StreakCalendarModal";
 import { formatCountdown, MAX_HEARTS } from "../utils/heartRegen";
 
 interface TopResourceBarProps {
   pathEmoji: string;
   pathLabel: string;
   streakDays: number;
+  streakFreezes?: number;
   xp: number;
   gems?: number;
   hearts: number;
@@ -17,21 +19,23 @@ interface TopResourceBarProps {
   unreadCount?: number;
   onPressPath: () => void;
   onPressNotifications?: () => void;
+  onOpenShop?: () => void;
 }
 
 const TopResourceBar: React.FC<TopResourceBarProps> = ({
   pathEmoji,
   pathLabel,
   streakDays,
+  streakFreezes = 0,
   xp,
   gems,
   hearts,
   nextHeartInSeconds = 0,
-  unreadCount = 0,
   onPressPath,
-  onPressNotifications,
+  onOpenShop,
 }) => {
   const { colors } = useTheme();
+  const [streakModalVisible, setStreakModalVisible] = useState(false);
 
   return (
     <View style={styles.resourceRow}>
@@ -50,12 +54,16 @@ const TopResourceBar: React.FC<TopResourceBarProps> = ({
       </TouchableOpacity>
 
       <View style={styles.statsGroup}>
-        <View style={styles.resourceItem}>
+        <TouchableOpacity
+          style={styles.resourceItem}
+          onPress={() => setStreakModalVisible(true)}
+          accessibilityLabel="Open Streak Calendar"
+        >
           <FontAwesome5 name="fire" size={16} color="#FF9900" />
           <Text style={[styles.resourceVal, { color: "#FF9900" }]}>
             {streakDays}
           </Text>
-        </View>
+        </TouchableOpacity>
         <View style={styles.resourceItem}>
           <Ionicons name="flash" size={18} color="#FFC800" />
           <Text style={[styles.resourceVal, { color: "#FFC800" }]}>{xp}</Text>
@@ -72,17 +80,15 @@ const TopResourceBar: React.FC<TopResourceBarProps> = ({
             <Text style={styles.regenText}>{formatCountdown(nextHeartInSeconds)}</Text>
           </View>
         )}
-        {onPressNotifications ? (
-          <TouchableOpacity onPress={onPressNotifications} style={styles.bellBtn}>
-            <Ionicons name="notifications-outline" size={22} color={colors.text} />
-            {unreadCount > 0 && (
-              <View style={styles.unreadBadge}>
-                <Text style={styles.unreadBadgeText}>{unreadCount}</Text>
-              </View>
-            )}
-          </TouchableOpacity>
-        ) : null}
       </View>
+
+      <StreakCalendarModal
+        visible={streakModalVisible}
+        streakDays={streakDays}
+        streakFreezes={streakFreezes}
+        onClose={() => setStreakModalVisible(false)}
+        onOpenShop={onOpenShop}
+      />
     </View>
   );
 };

@@ -219,6 +219,30 @@ const LearningPathMap: React.FC<LearningPathMapProps> = ({
               </View>
             )}
 
+            {/* Duolingo JUMP HERE? fast-forward button on locked future units */}
+            {unit.unitIndex > 1 &&
+              unit.lessons[0] &&
+              !isLessonCompleted(unit.lessons[0].lessonId) &&
+              unit.lessons[0].lessonId !== activeLessonId && (
+                <View style={styles.jumpHereWrap}>
+                  <View
+                    style={[
+                      styles.jumpHerePill,
+                      { backgroundColor: colors.card, borderColor: colors.border },
+                    ]}
+                  >
+                    <Text style={styles.jumpHereText}>⚡ JUMP HERE?</Text>
+                  </View>
+                  <TouchableOpacity
+                    onPress={() => onSelectLesson(unit.lessons[0])}
+                    style={styles.jumpHereBtn}
+                    accessibilityLabel={`Jump to ${unit.service} Unit ${unit.unitIndex}`}
+                  >
+                    <Ionicons name="play-forward" size={24} color="#FFFFFF" />
+                  </TouchableOpacity>
+                </View>
+              )}
+
             {/* Winding Nodes */}
             <View style={styles.nodesColumn}>
               {unit.lessons.map((lesson, lessonIdxInUnit) => {
@@ -400,23 +424,50 @@ const LearningPathMap: React.FC<LearningPathMapProps> = ({
                             </Text>
                           </View>
                         ) : (
-                          <TouchableOpacity
-                            testID={`popover-start-${lesson.lessonId}`}
-                            onPress={() => {
-                              setSelectedNodeId(null);
-                              onSelectLesson(lesson);
-                            }}
-                            style={styles.popoverBtn}
-                          >
-                            <Text
-                              style={[
-                                styles.popoverBtnText,
-                                { color: unitPalette.bg },
-                              ]}
+                          <View style={{ gap: 8 }}>
+                            <TouchableOpacity
+                              testID={`popover-start-${lesson.lessonId}`}
+                              onPress={() => {
+                                setSelectedNodeId(null);
+                                onSelectLesson(lesson);
+                              }}
+                              style={styles.popoverBtn}
                             >
-                              {xpLabel}
-                            </Text>
-                          </TouchableOpacity>
+                              <Text
+                                style={[
+                                  styles.popoverBtnText,
+                                  { color: unitPalette.bg },
+                                ]}
+                              >
+                                {xpLabel}
+                              </Text>
+                            </TouchableOpacity>
+
+                            {completed && (
+                              <TouchableOpacity
+                                onPress={() => {
+                                  setSelectedNodeId(null);
+                                  onSelectLesson(lesson);
+                                }}
+                                style={[
+                                  styles.popoverBtn,
+                                  {
+                                    backgroundColor: "#FFC800",
+                                    borderBottomColor: "#D9A400",
+                                  },
+                                ]}
+                              >
+                                <Text
+                                  style={[
+                                    styles.popoverBtnText,
+                                    { color: "#FFFFFF" },
+                                  ]}
+                                >
+                                  LEGENDARY ⚡ +80 XP
+                                </Text>
+                              </TouchableOpacity>
+                            )}
+                          </View>
                         )}
                       </View>
                     )}
@@ -676,5 +727,32 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: "700",
     marginTop: 6,
+  },
+  jumpHereWrap: {
+    alignItems: "center",
+    marginBottom: 18,
+  },
+  jumpHerePill: {
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 10,
+    borderWidth: 1.5,
+    marginBottom: 8,
+  },
+  jumpHereText: {
+    fontSize: 11,
+    fontWeight: "900",
+    color: "#FF9900",
+    letterSpacing: 0.6,
+  },
+  jumpHereBtn: {
+    width: 64,
+    height: 60,
+    borderRadius: 32,
+    backgroundColor: "#FF9900",
+    borderBottomWidth: 5,
+    borderBottomColor: "#CC7A00",
+    alignItems: "center",
+    justifyContent: "center",
   },
 });

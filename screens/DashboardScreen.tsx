@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useRef } from "react";
 import {
   View,
   Text,
@@ -47,6 +47,7 @@ const DashboardScreen = ({ navigation }: any) => {
   const { theme, colors } = useTheme();
   const { width } = useWindowDimensions();
   const isDesktopWeb = width >= 900;
+  const scrollRef = useRef<any>(null);
 
   const [notificationModalVisible, setNotificationModalVisible] = useState(false);
   const [readBadgeIds, setReadBadgeIds] = useState<Set<string>>(new Set());
@@ -134,12 +135,12 @@ const DashboardScreen = ({ navigation }: any) => {
       pathEmoji={roleObj?.icon || "☁️"}
       pathLabel={activePathLabel}
       streakDays={user.streakDays}
+      streakFreezes={user.boosters?.streakProtectors ?? 0}
       xp={user.xp}
       gems={user.gems ?? 500}
       hearts={user.hearts ?? 5}
-      unreadCount={unreadCount}
       onPressPath={() => navigation.navigate("ChangeLearningPath")}
-      onPressNotifications={() => setNotificationModalVisible(true)}
+      onOpenShop={() => navigation.navigate("Quests")}
     />
   );
 
@@ -234,7 +235,7 @@ const DashboardScreen = ({ navigation }: any) => {
         </View>
       )}
 
-      <ScrollView contentContainerStyle={styles.scrollContent}>
+      <ScrollView ref={scrollRef} contentContainerStyle={styles.scrollContent}>
         <View style={[styles.pageContainer, isDesktopWeb && styles.desktopLayout]}>
           {/* Center Column: Pure Duolingo Winding AWS Path */}
           <View style={[styles.pathColumn, isDesktopWeb && styles.desktopPathColumn]}>
@@ -285,6 +286,18 @@ const DashboardScreen = ({ navigation }: any) => {
           )}
         </View>
       </ScrollView>
+
+      {/* Duolingo Floating Scroll-to-Top / Active Button */}
+      <TouchableOpacity
+        onPress={() => scrollRef.current?.scrollTo({ y: 0, animated: true })}
+        style={[
+          styles.floatingJumpBtn,
+          { backgroundColor: colors.card, borderColor: colors.border },
+        ]}
+        accessibilityLabel="Scroll to top of learning path"
+      >
+        <Ionicons name="arrow-up" size={20} color="#1CB0F6" />
+      </TouchableOpacity>
 
       {/* Notification Modal */}
       <Modal
@@ -448,4 +461,21 @@ const styles = StyleSheet.create({
   notificationTime: { fontSize: 11 },
   unreadDot: { width: 8, height: 8, borderRadius: 4, marginLeft: 8 },
   emptyNotifications: { textAlign: "center", marginTop: 20, fontSize: 14 },
+  floatingJumpBtn: {
+    position: "absolute",
+    right: 18,
+    bottom: 18,
+    width: 46,
+    height: 46,
+    borderRadius: 14,
+    borderWidth: 1.5,
+    borderBottomWidth: 4,
+    alignItems: "center",
+    justifyContent: "center",
+    elevation: 5,
+    shadowColor: "#000",
+    shadowOpacity: 0.16,
+    shadowOffset: { width: 0, height: 3 },
+    shadowRadius: 6,
+  },
 });
